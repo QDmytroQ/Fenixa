@@ -1,3 +1,5 @@
+using Shared.Extensions;
+
 namespace Content.Domain.Entities;
 
 public class Card
@@ -48,7 +50,7 @@ public class Card
             return false;
         }
 
-        var trimmed = newValue.Trim();
+        var trimmed = newValue.CleanSpaces();
         if (currentValue == trimmed)
         {
             return false;

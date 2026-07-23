@@ -45,11 +45,10 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
             return Result<AddCardResult>.Failure(Error.NotFound("Deck was not found."));
         }
 
-        var cleanFrontText = request.FrontText.Trim();
+        var normalizedFrontText = request.FrontText.CleanSpaces();
 
-        // 1. Попередня перевірка на дублікат тексту
         var isDuplicateText = await _context.Cards.AsNoTracking()
-            .AnyAsync(c => c.DeckId == request.DeckId && c.FrontText == cleanFrontText, cancellationToken);
+            .AnyAsync(c => c.DeckId == request.DeckId && c.FrontText == normalizedFrontText, cancellationToken);
 
         if (isDuplicateText)
         {
@@ -66,9 +65,9 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
         {
             Id = Guid.NewGuid(),
             DeckId = request.DeckId,
-            FrontText = cleanFrontText,
-            BackText = request.BackText.Trim(),
-            ContextExample = request.ContextExample?.Trim() ?? string.Empty,
+            FrontText = normalizedFrontText,
+            BackText = request.BackText.CleanSpaces(),
+            ContextExample = request.ContextExample?.CleanSpaces() ?? string.Empty,
             AudioUrl = string.Empty
         };
 
@@ -82,7 +81,7 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
         catch (DbUpdateException ex) when (DbUpdateExceptionExtensions.IsUniqueConstraintViolation(ex))
         {
             var existingCardId = await _context.Cards.AsNoTracking()
-                    .Where(c => c.DeckId == request.DeckId && c.FrontText == cleanFrontText)
+                    .Where(c => c.DeckId == request.DeckId && c.FrontText == normalizedFrontText)
                     .Select(c => c.Id)
                     .FirstOrDefaultAsync(cancellationToken);
             return Result<AddCardResult>.Success(new AddCardResult(existingCardId));

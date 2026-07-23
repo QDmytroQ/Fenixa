@@ -1,11 +1,12 @@
+using Content.Domain.Entities;
 using Content.Features.Shared;
 using Content.Infrastructure;
 using Content.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Shared.OperationResults;
 using Shared.Extensions;
+using Shared.OperationResults;
 
 namespace Content.Features.UpdateCard;
 
@@ -40,17 +41,6 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
 
     public async Task<Result> Handle(UpdateCardCommand request, CancellationToken cancellationToken)
     {
-        var isDuplicateText = await _context.Cards.AsNoTracking()
-            .AnyAsync(c => c.DeckId == request.DeckId
-                        && c.Id != request.CardId
-                        && c.FrontText == request.FrontText,
-                cancellationToken);
-
-        if (isDuplicateText)
-        {
-            return Result.Failure(Error.Conflict("Card with this Front Text already exists in the deck."));
-        }
-
 
         var card = await _context.Cards
             .Include(c => c.CardTags)
@@ -60,11 +50,26 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
 
         if (card is null)
         {
-            return Result.Failure(Error.NotFound("Card was not found."));
+            return Result.Failure(Error.NotFound("Card was not found"));
+        }
+
+        var normalizedFrontText = request.FrontText!.CleanSpaces();
+
+        if (!string.Equals(card.FrontText, normalizedFrontText, StringComparison.OrdinalIgnoreCase))
+        {
+            var isNameTaken = await _context.Cards.AsNoTracking()
+                .AnyAsync(c => c.FrontText == normalizedFrontText && c.DeckId == request.DeckId, cancellationToken);
+
+            if (isNameTaken)
+            {
+                return Result.Failure(Error.Conflict($"Card with Front Text: {normalizedFrontText} already exists in the deck"));
+            }
+
+            card.FrontText = normalizedFrontText;
         }
 
         var detailsChanged = card.UpdateDetails(
-            request.FrontText,
+            normalizedFrontText,
             request.BackText,
             request.ContextExample,
             request.AudioUrl);

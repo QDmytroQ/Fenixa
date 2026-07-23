@@ -1,9 +1,10 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Content.Features.CreateDeck;
 
-public sealed record CreateDeckRequest(string Name, string TargetLanguage);
+public sealed record CreateDeckRequest(string Name, string TargetLanguage, bool IsPublic);
 
 public static class CreateDeckEndpoint
 {
@@ -23,12 +24,16 @@ public static class CreateDeckEndpoint
             var command = new CreateDeckCommand(
                 currentUser.UserId,
                 request.Name,
-                request.TargetLanguage);
+                request.TargetLanguage,
+                request.IsPublic);
 
             var response = await mediator.Send(command, cancellationToken);
-            return Results.Created($"/api/content/decks/{response.DeckId}", response);
-        })
-        .RequireAuthorization();
+
+            return response.ToHttpResult(card =>
+            {
+                return Results.Created($"/api/content/decks/{card.DeckId}", card.DeckId);
+            });
+        }).RequireAuthorization();
 
         return group;
     }

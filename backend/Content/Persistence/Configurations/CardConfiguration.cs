@@ -18,15 +18,18 @@ public sealed class CardConfiguration : IEntityTypeConfiguration<Card>
 
         builder.Property(c => c.FrontText)
             .IsRequired()
-            .HasMaxLength(CardConstants.FrontTextMaxLength);
+            .HasMaxLength(CardConstants.FrontTextMaxLength)
+            .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
         builder.Property(c => c.BackText)
             .IsRequired()
-            .HasMaxLength(CardConstants.BackTextMaxLength);
+            .HasMaxLength(CardConstants.BackTextMaxLength)
+            .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
         builder.Property(c => c.ContextExample)
             .IsRequired()
-            .HasMaxLength(CardConstants.ContextExampleMaxLength);
+            .HasMaxLength(CardConstants.ContextExampleMaxLength)
+            .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
         builder.Property(c => c.AudioUrl)
             .IsRequired()

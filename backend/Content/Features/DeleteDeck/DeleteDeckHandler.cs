@@ -1,5 +1,8 @@
+using Content.Persistence;
 using FluentValidation;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Shared.OperationResults;
 
 namespace Content.Features.DeleteDeck;
 
@@ -12,10 +15,25 @@ public sealed class DeleteDeckCommandValidator : AbstractValidator<DeleteDeckCom
     }
 }
 
-public sealed class DeleteDeckHandler : IRequestHandler<DeleteDeckCommand>
+public sealed class DeleteDeckHandler : IRequestHandler<DeleteDeckCommand, Result>
 {
-    public Task Handle(DeleteDeckCommand request, CancellationToken cancellationToken)
+    private readonly ContentDbContext _context;
+
+    public DeleteDeckHandler(ContentDbContext context)
     {
-        throw new NotImplementedException();
+        _context = context;
+    }
+    public async Task<Result> Handle(DeleteDeckCommand request, CancellationToken cancellationToken)
+    {
+        var deletedRows = await _context.Decks
+               .Where(d => d.Id == request.DeckId && d.UserId == request.UserId)
+               .ExecuteDeleteAsync(cancellationToken);
+
+        if (deletedRows == 0)
+        {
+            return Result.Failure(Error.NotFound("Deck not found."));
+        }
+
+        return Result.Success();
     }
 }

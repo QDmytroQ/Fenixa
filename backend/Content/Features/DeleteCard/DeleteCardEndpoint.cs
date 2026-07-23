@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Content.Features.DeleteCard;
 
@@ -20,8 +21,9 @@ public static class DeleteCardEndpoint
             }
 
             var command = new DeleteCardCommand(currentUser.UserId, deckId, cardId);
-            await mediator.Send(command, cancellationToken);
-            return Results.NoContent();
+            var result = await mediator.Send(command, cancellationToken);
+
+            return result.ToHttpResult();
         })
         .RequireAuthorization();
 

@@ -8,5 +8,6 @@ public class Deck
     public string TargetLanguage { get; set; } = string.Empty;
     public bool IsMain { get; set; } = false;
     public bool IsPublic { get; set; }
+    public string Code { get; set; } = string.Empty;
     public ICollection<Card> Cards { get; set; } = new List<Card>();
 }

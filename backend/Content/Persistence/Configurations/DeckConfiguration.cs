@@ -1,4 +1,5 @@
 using Content.Domain.Entities;
+using Content.Domain.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -17,11 +18,12 @@ public sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
 
         builder.Property(d => d.Name)
             .IsRequired()
-            .HasMaxLength(200);
+            .HasMaxLength(DeckConstants.DeckNameMaxLength)
+            .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
         builder.Property(d => d.TargetLanguage)
             .IsRequired()
-            .HasMaxLength(16);
+            .HasMaxLength(DeckConstants.TargetLanguageMaxLength);
 
         builder.Property(d => d.IsPublic)
             .IsRequired();
@@ -32,6 +34,6 @@ public sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(d => d.UserId);
-        builder.HasIndex(d => new { d.IsPublic, d.TargetLanguage });
+        builder.HasIndex(d => new { d.UserId, d.Name }).IsUnique();
     }
 }

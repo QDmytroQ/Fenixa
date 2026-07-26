@@ -1,5 +1,5 @@
 using Content.Features.AddCard;
-using Content.Features.ClonePublicDeck;
+using Content.Features.CloneDeck;
 using Content.Features.CreateDeck;
 using Content.Features.DeleteCard;
 using Content.Features.DeleteDeck;
@@ -8,6 +8,7 @@ using Content.Features.GetUserDecks;
 using Content.Features.SearchPublicDecks;
 using Content.Features.UpdateCard;
 using Content.Features.UpdateDeck;
+using Content.Infrastructure;
 using Content.Persistence;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
@@ -30,6 +31,14 @@ public static class ContentModuleExtensions
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "content")));
 
         services.AddValidatorsFromAssembly(typeof(CreateDeckCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(UpdateDeckCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(CloneDeckCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(DeleteDeckCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(AddCardCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(UpdateCardCommandValidator).Assembly);
+        services.AddValidatorsFromAssembly(typeof(DeleteCardCommandValidator).Assembly);
+
+        services.AddScoped<ITagService, TagService>();
 
         return services;
     }

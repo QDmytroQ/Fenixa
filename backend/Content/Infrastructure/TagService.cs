@@ -66,7 +66,6 @@ namespace Content.Infrastructure
                 }
                 catch (DbUpdateException ex) when (DbUpdateExceptionExtensions.IsUniqueConstraintViolation(ex))
                 {
-                    // 1. Unattach the entities that could not be inserted so they don't cause subsequent SaveChanges to fail
                     foreach (var entry in _context.ChangeTracker.Entries<Tag>().Where(e => e.State == EntityState.Added))
                     {
                         entry.State = EntityState.Detached;

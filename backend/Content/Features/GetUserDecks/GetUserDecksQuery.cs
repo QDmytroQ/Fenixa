@@ -1,8 +1,9 @@
 using MediatR;
+using Shared.OperationResults;
 
 namespace Content.Features.GetUserDecks;
 
-public sealed record GetUserDecksQuery(Guid UserId) : IRequest<GetUserDecksResponse>;
+public sealed record GetUserDecksQuery(Guid UserId) : IRequest<Result<GetUserDecksResponse>>;
 
 public sealed record DeckSummaryDto(
     Guid Id,

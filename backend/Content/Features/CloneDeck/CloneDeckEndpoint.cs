@@ -1,14 +1,18 @@
 using MediatR;
 using Shared.Abstractions;
 
-namespace Content.Features.ClonePublicDeck;
+namespace Content.Features.CloneDeck;
 
-public static class ClonePublicDeckEndpoint
+public sealed record CloneDeckRequest(
+    string? NewDeckName);
+
+public static class CloneDeckEndpoint
 {
     public static RouteGroupBuilder MapClonePublicDeckEndpoint(this RouteGroupBuilder group)
     {
         group.MapPost("/decks/{sourceDeckId:guid}/clone", async (
             Guid sourceDeckId,
+            CloneDeckRequest request,
             IMediator mediator,
             ICurrentUserContext currentUser,
             CancellationToken cancellationToken) =>
@@ -18,9 +22,9 @@ public static class ClonePublicDeckEndpoint
                 return Results.Unauthorized();
             }
 
-            var command = new ClonePublicDeckCommand(currentUser.UserId, sourceDeckId);
+            var command = new CloneDeckCommand(currentUser.UserId, sourceDeckId, request.NewDeckName);
             var response = await mediator.Send(command, cancellationToken);
-            return Results.Created($"/api/content/decks/{response.NewDeckId}", response);
+            return Results.Created($"/api/content/decks/{response.Value.NewDeckId}", response);
         })
         .RequireAuthorization();
 

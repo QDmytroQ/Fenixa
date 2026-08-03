@@ -8,7 +8,7 @@ public static class GetStudySessionEndpoint
     public static RouteGroupBuilder MapGetStudySessionEndpoint(this RouteGroupBuilder group)
     {
         group.MapGet("/session", async (
-            string? targetLanguage,
+            string targetLanguage,
             int maxCards,
             IMediator mediator,
             ICurrentUserContext currentUser,
@@ -22,7 +22,7 @@ public static class GetStudySessionEndpoint
             var query = new GetStudySessionQuery(
                 currentUser.UserId,
                 targetLanguage,
-                maxCards <= 0 ? 20 : maxCards);
+                maxCards <= 10 ? 20 : maxCards);
 
             var response = await mediator.Send(query, cancellationToken);
             return Results.Ok(response);

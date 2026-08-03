@@ -9,7 +9,7 @@ using Profile.Persistence;
 
 #nullable disable
 
-namespace Profile.Migrations
+namespace Profile.Persistence.Migrations
 {
     [DbContext(typeof(ProfileDbContext))]
     [Migration("20260626121746_Initial")]

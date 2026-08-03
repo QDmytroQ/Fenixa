@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Identity.Migrations
+namespace Identity.Persistence.Migrations
 {
     [DbContext(typeof(IdentityDbContext))]
     [Migration("20260702105022_AllowDuplicateUsernames")]

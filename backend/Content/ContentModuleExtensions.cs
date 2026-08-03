@@ -9,7 +9,9 @@ using Content.Features.SearchPublicDecks;
 using Content.Features.UpdateCard;
 using Content.Features.UpdateDeck;
 using Content.Infrastructure;
+using Content.Integration;
 using Content.Persistence;
+using Shared.Abstractions;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +41,7 @@ public static class ContentModuleExtensions
         services.AddValidatorsFromAssembly(typeof(DeleteCardCommandValidator).Assembly);
 
         services.AddScoped<ITagService, TagService>();
+        services.AddScoped<ICardContentReader, CardContentReader>();
 
         return services;
     }

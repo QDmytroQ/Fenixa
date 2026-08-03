@@ -8,10 +8,10 @@ public sealed class CardProgressConfiguration : IEntityTypeConfiguration<CardPro
 {
     public void Configure(EntityTypeBuilder<CardProgress> builder)
     {
-        builder.ToTable("card_progress");
+        builder.ToTable("cards_progress");
 
-        builder.HasKey(cp => new { cp.UserId, cp.CardId });
-
+        builder.HasKey(cp => new { cp.UserId, cp.CardId, cp.Direction });
+        
         builder.Property(cp => cp.TargetLanguage)
             .IsRequired()
             .HasMaxLength(16);
@@ -21,25 +21,31 @@ public sealed class CardProgressConfiguration : IEntityTypeConfiguration<CardPro
             .HasConversion<string>()
             .HasMaxLength(32);
 
+        builder.Property(cp => cp.Direction)
+            .IsRequired()
+            .HasConversion<int>();
+
         builder.Property(cp => cp.NextReviewDate)
             .IsRequired();
 
+        builder.Property(cp => cp.Step)
+        .IsRequired(false);
+
         builder.Property(cp => cp.LastReviewedAt)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(cp => cp.Stability)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(cp => cp.Difficulty)
-            .IsRequired();
+            .IsRequired(false);
 
-        builder.Property(cp => cp.Lapses)
-            .IsRequired();
-
-        builder.Property(cp => cp.Reps)
-            .IsRequired();
-
-        builder.HasIndex(cp => new { cp.UserId, cp.NextReviewDate });
-        builder.HasIndex(cp => new { cp.UserId, cp.TargetLanguage });
+        builder.HasIndex(cp => new
+        {
+            cp.UserId,
+            cp.TargetLanguage,
+            cp.Direction,
+            cp.NextReviewDate
+        });
     }
 }

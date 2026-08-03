@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Profile.Migrations
+namespace Profile.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class Initial : Migration

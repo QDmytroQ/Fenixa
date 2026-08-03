@@ -1,14 +1,8 @@
 using Study.Domain.Entities;
+using Study.Domain.Enums;
 
 namespace Study.Infrastructure;
 
-public enum ReviewRating
-{
-    Again = 1,
-    Hard = 2,
-    Good = 3,
-    Easy = 4
-}
 
 public interface IFsrsScheduler
 {

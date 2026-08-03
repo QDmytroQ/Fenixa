@@ -1,14 +1,15 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using FSRS.Core.Extensions;
 using Study.Features.GetStudySession;
 using Study.Features.GetStudyStatistics;
 using Study.Features.LogDailyActivity;
 using Study.Features.ReviewCard;
 using Study.Persistence;
+using Study.Domain.interfaces;
+using Study.Domain.Interfaces;
 
 namespace Study;
 
@@ -25,6 +26,14 @@ public static class StudyModuleExtensions
 
         services.AddValidatorsFromAssembly(typeof(ReviewCardCommandValidator).Assembly);
 
+        services.AddFSRS(options =>
+        {
+            options.DesiredRetention = 0.9;
+            options.MaximumInterval = 365;
+        });
+        services.AddTransient<ISessionProgressProvider, SessionProgressProvider>();
+        services.AddTransient<IStudySessionBuilder, StudySessionBuilder>();
+
         return services;
     }
 
@@ -34,7 +43,7 @@ public static class StudyModuleExtensions
             .WithTags("Study");
 
         group.MapGetStudySessionEndpoint();
-        group.MapReviewCardEndpoint();
+        group.MapReviewCardsEndpoint();
         group.MapLogDailyActivityEndpoint();
         group.MapGetStudyStatisticsEndpoint();
 

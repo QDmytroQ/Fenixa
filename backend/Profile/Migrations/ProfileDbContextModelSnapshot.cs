@@ -8,7 +8,7 @@ using Profile.Persistence;
 
 #nullable disable
 
-namespace Profile.Migrations
+namespace Profile.Persistence.Migrations
 {
     [DbContext(typeof(ProfileDbContext))]
     partial class ProfileDbContextModelSnapshot : ModelSnapshot

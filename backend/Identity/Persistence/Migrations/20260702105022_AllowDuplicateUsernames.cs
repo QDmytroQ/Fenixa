@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Identity.Migrations
+namespace Identity.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class AllowDuplicateUsernames : Migration

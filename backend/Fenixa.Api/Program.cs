@@ -21,6 +21,16 @@ using Study.Features.GetStudySession;
 using Study.Features.GetStudyStatistics;
 using Study.Features.LogDailyActivity;
 using Study.Features.ReviewCard;
+using Content.Features.AddCard;
+using Content.Features.CloneDeck;
+using Content.Features.CreateDeck;
+using Content.Features.DeleteCard;
+using Content.Features.DeleteDeck;
+using Content.Features.GetDeckCards;
+using Content.Features.GetUserDecks;
+using Content.Features.UpdateCard;
+using Content.Features.UpdateDeck;
+using Study.Features.CardProgressRegistration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,10 +73,23 @@ builder.Services.AddMediatR(cfg =>
         typeof(LoginUserCommand).Assembly, 
         typeof(LogoutUserCommand).Assembly,
         typeof(VerifyEmailCommand).Assembly,
+        typeof(RefreshTokenCommand).Assembly,
 
-        typeof(GetUserSettingsQuery).Assembly,
-        typeof(Content.Features.CreateDeck.CreateDeckCommand).Assembly,
-        typeof(ReviewCardCommand).Assembly);
+        typeof(AddCardCommand).Assembly,
+        typeof(CloneDeckCommand).Assembly,
+        typeof(CreateDeckCommand).Assembly,
+        typeof(DeleteCardCommand).Assembly,
+        typeof(DeleteDeckCommand).Assembly,
+        typeof(GetDeckCardsQuery).Assembly,
+        typeof(GetUserDecksQuery).Assembly,
+        typeof(UpdateCardCommand).Assembly,
+        typeof(UpdateDeckCommand).Assembly,
+
+        typeof(RegisterCardsProgressCommand).Assembly,
+        typeof(ReviewCardsCommand).Assembly,
+        typeof(GetStudySessionQuery).Assembly,
+
+        typeof(GetUserSettingsQuery).Assembly);
 
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });

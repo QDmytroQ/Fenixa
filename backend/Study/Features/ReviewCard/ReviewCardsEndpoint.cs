@@ -1,18 +1,19 @@
 using MediatR;
 using Shared.Abstractions;
-using Study.Infrastructure;
+using Study.Domain.Enums;
 
 namespace Study.Features.ReviewCard;
 
-public sealed record ReviewCardRequest(ReviewRating Rating);
+public sealed record ReviewCardsRequest(List<CardReviewItem> Reviews);
 
-public static class ReviewCardEndpoint
+public sealed record CardReviewItem(Guid CardId, CardDirection Direction, ReviewRating Rating);
+
+public static class ReviewCardsEndpointExtensions
 {
-    public static RouteGroupBuilder MapReviewCardEndpoint(this RouteGroupBuilder group)
+    public static RouteGroupBuilder MapReviewCardsEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/cards/{cardId:guid}/review", async (
-            Guid cardId,
-            ReviewCardRequest request,
+        group.MapPost("/cards/reviews", async (
+            ReviewCardsRequest request,
             IMediator mediator,
             ICurrentUserContext currentUser,
             CancellationToken cancellationToken) =>
@@ -22,8 +23,9 @@ public static class ReviewCardEndpoint
                 return Results.Unauthorized();
             }
 
-            var command = new ReviewCardCommand(currentUser.UserId, cardId, request.Rating);
+            var command = new ReviewCardsCommand(currentUser.UserId, request.Reviews);
             var response = await mediator.Send(command, cancellationToken);
+
             return Results.Ok(response);
         })
         .RequireAuthorization();

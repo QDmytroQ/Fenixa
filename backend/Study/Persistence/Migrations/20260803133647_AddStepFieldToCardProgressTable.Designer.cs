@@ -9,11 +9,11 @@ using Study.Persistence;
 
 #nullable disable
 
-namespace Study.Migrations
+namespace Study.Persistence.Migrations
 {
     [DbContext(typeof(StudyDbContext))]
-    [Migration("20260626121855_Initial")]
-    partial class Initial
+    [Migration("20260803133647_AddStepFieldToCardProgressTable")]
+    partial class AddStepFieldToCardProgressTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -34,22 +34,19 @@ namespace Study.Migrations
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<double>("Difficulty")
-                        .HasColumnType("float");
-
-                    b.Property<int>("Lapses")
+                    b.Property<int>("Direction")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("LastReviewedAt")
+                    b.Property<double?>("Difficulty")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset?>("LastReviewedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("NextReviewDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("Reps")
-                        .HasColumnType("int");
-
-                    b.Property<double>("Stability")
+                    b.Property<double?>("Stability")
                         .HasColumnType("float");
 
                     b.Property<string>("Status")
@@ -57,18 +54,19 @@ namespace Study.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
+                    b.Property<int?>("Step")
+                        .HasColumnType("int");
+
                     b.Property<string>("TargetLanguage")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
-                    b.HasKey("UserId", "CardId");
+                    b.HasKey("UserId", "CardId", "Direction");
 
-                    b.HasIndex("UserId", "NextReviewDate");
+                    b.HasIndex("UserId", "TargetLanguage", "Direction", "NextReviewDate");
 
-                    b.HasIndex("UserId", "TargetLanguage");
-
-                    b.ToTable("card_progress", "study");
+                    b.ToTable("cards_progress", "study");
                 });
 
             modelBuilder.Entity("Study.Domain.Entities.UserStatistics", b =>

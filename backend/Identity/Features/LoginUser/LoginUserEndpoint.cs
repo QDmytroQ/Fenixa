@@ -11,7 +11,7 @@ public static class LoginUserEndpoint
 {
     public static RouteGroupBuilder MapLoginUserEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/login", async (
+        group.MapPost("/sessions", async (
             LoginUserRequest request,
             IMediator mediator,
             ITwoFactorAuthCookieWriter twoFactorAuthCookieWriter,

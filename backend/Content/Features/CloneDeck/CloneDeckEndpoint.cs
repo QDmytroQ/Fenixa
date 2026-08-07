@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Api;
 
 namespace Content.Features.CloneDeck;
 
@@ -10,7 +11,7 @@ public static class CloneDeckEndpoint
 {
     public static RouteGroupBuilder MapClonePublicDeckEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/decks/{sourceDeckId:guid}/clone", async (
+        group.MapPost("/decks/{sourceDeckId:guid}/copies", async (
             Guid sourceDeckId,
             CloneDeckRequest request,
             IMediator mediator,
@@ -24,7 +25,7 @@ public static class CloneDeckEndpoint
 
             var command = new CloneDeckCommand(currentUser.UserId, sourceDeckId, request.NewDeckName);
             var response = await mediator.Send(command, cancellationToken);
-            return Results.Created($"/api/content/decks/{response.Value.NewDeckId}", response);
+            return Results.Created($"{ApiRoutes.ContentBase}/decks/{response.Value.NewDeckId}", response);
         })
         .RequireAuthorization();
 

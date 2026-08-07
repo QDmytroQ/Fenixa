@@ -8,7 +8,7 @@ public static class UpdateGeminiKeyEndpoint
 {
     public static RouteGroupBuilder MapUpdateGeminiKeyEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPut("/gemini-key", async (
+        group.MapPut("/users/me/gemini-api-key", async (
             UpdateGeminiKeyRequest request,
             IMediator mediator,
             Shared.Abstractions.ICurrentUserContext currentUser,

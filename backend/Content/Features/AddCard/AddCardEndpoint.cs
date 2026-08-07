@@ -2,7 +2,7 @@ using Azure;
 using Content.Domain.Entities;
 using MediatR;
 using Shared.Abstractions;
-using Shared.OperationResults;
+using Shared.Api;
 using Shared.Extensions;
 
 namespace Content.Features.AddCard;
@@ -43,7 +43,7 @@ public static class AddCardEndpoint
             return result.ToHttpResult(auth =>
             {
 
-                return Results.Created($"/api/content/decks/{deckId}/cards/{result.Value.CardId}", result);
+                return Results.Created($"{ApiRoutes.ContentBase}/decks/{deckId}/cards/{result.Value.CardId}", result);
             });
 
         }).RequireAuthorization();

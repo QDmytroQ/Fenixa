@@ -10,6 +10,7 @@ using Identity.Features.VerifyEmail;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Options;
 using Identity.Persistence;
+using Shared.Api;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -69,7 +70,7 @@ public static class IdentityModuleExtensions
 
     public static WebApplication MapIdentityEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/identity")
+        var group = app.MapGroup(ApiRoutes.IdentityBase)
             .WithTags("Identity");
 
         group.MapRegisterUserEndpoint();

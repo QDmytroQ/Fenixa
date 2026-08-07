@@ -4,20 +4,19 @@ using Content.Features.CreateDeck;
 using Content.Features.DeleteCard;
 using Content.Features.DeleteDeck;
 using Content.Features.GetDeckCards;
-using Content.Features.GetUserDecks;
-using Content.Features.SearchPublicDecks;
+using Content.Features.GetDecks;
 using Content.Features.UpdateCard;
 using Content.Features.UpdateDeck;
 using Content.Infrastructure;
 using Content.Integration;
 using Content.Persistence;
 using Shared.Abstractions;
+using Shared.Api;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Content;
 
@@ -39,21 +38,17 @@ public static class ContentModuleExtensions
         services.AddValidatorsFromAssembly(typeof(AddCardCommandValidator).Assembly);
         services.AddValidatorsFromAssembly(typeof(UpdateCardCommandValidator).Assembly);
         services.AddValidatorsFromAssembly(typeof(DeleteCardCommandValidator).Assembly);
-
         services.AddScoped<ITagService, TagService>();
         services.AddScoped<ICardContentReader, CardContentReader>();
-
         return services;
     }
 
     public static WebApplication MapContentEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/content")
-            .WithTags("Content");
+        var group = app.MapGroup(ApiRoutes.ContentBase).WithTags("Content");
 
         group.MapCreateDeckEndpoint();
-        group.MapGetUserDecksEndpoint();
-        group.MapSearchPublicDecksEndpoint();
+        group.MapGetDecksEndpoint();
         group.MapUpdateDeckEndpoint();
         group.MapDeleteDeckEndpoint();
         group.MapClonePublicDeckEndpoint();
@@ -65,3 +60,4 @@ public static class ContentModuleExtensions
         return app;
     }
 }
+

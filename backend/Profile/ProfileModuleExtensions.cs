@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Profile.Features.GetUserSettings;
 using Profile.Features.UpdateSettings;
 using Profile.Persistence;
+using Shared.Api;
 
 namespace Profile;
 
@@ -28,7 +29,7 @@ public static class ProfileModuleExtensions
 
     public static WebApplication MapProfileEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/profile")
+        var group = app.MapGroup(ApiRoutes.ProfileBase)
             .WithTags("Profile");
 
         group.MapGetUserSettingsEndpoint();

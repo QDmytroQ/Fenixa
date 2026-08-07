@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Api;
 using Shared.Extensions;
 
 namespace Content.Features.CreateDeck;
@@ -31,7 +32,7 @@ public static class CreateDeckEndpoint
 
             return response.ToHttpResult(card =>
             {
-                return Results.Created($"/api/content/decks/{card.DeckId}", card.DeckId);
+                return Results.Created($"{ApiRoutes.ContentBase}/decks/{card.DeckId}", card.DeckId);
             });
         }).RequireAuthorization();
 

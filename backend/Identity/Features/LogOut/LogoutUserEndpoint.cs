@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 using Identity.Infrastructure;
 using Shared.Extensions;
 
@@ -8,7 +8,7 @@ namespace Identity.Features.LogOut
     {
         public static RouteGroupBuilder MapLogoutUserEndpoint(this RouteGroupBuilder group)
         {
-            group.MapPost("/logout", async (
+            group.MapDelete("/sessions/current", async (
                 IMediator mediator,
                 IAuthCookieWriter authCookieWriter,
                 HttpContext httpContext,

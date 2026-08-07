@@ -7,7 +7,7 @@ public static class LogDailyActivityEndpoint
 {
     public static RouteGroupBuilder MapLogDailyActivityEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/activity/daily", async (
+        group.MapPost("/daily-activities", async (
             IMediator mediator,
             ICurrentUserContext currentUser,
             CancellationToken cancellationToken) =>

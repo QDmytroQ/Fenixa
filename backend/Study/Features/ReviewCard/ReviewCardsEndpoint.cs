@@ -12,7 +12,7 @@ public static class ReviewCardsEndpointExtensions
 {
     public static RouteGroupBuilder MapReviewCardsEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/cards/reviews", async (
+        group.MapPost("/reviews", async (
             ReviewCardsRequest request,
             IMediator mediator,
             ICurrentUserContext currentUser,

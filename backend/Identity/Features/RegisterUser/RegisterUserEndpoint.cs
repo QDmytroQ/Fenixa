@@ -10,7 +10,7 @@ public static class RegisterUserEndpoint
 {
     public static RouteGroupBuilder MapRegisterUserEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/register", async (
+        group.MapPost("/users", async (
             RegisterUserRequest request,
             IMediator mediator,
             IEmailVerificationCookieWriter emailVerificationCookieWriter,

@@ -10,7 +10,7 @@ namespace Identity.Features.VerifyEmail
     {
         public static RouteGroupBuilder MapVerifyEmailEndpoint(this RouteGroupBuilder group)
         {
-            group.MapPost("/verify-email", async (
+            group.MapPost("/email-verifications", async (
                 VerifyEmailRequest verifyEmailRequest,
                 IMediator mediator,
                 IAuthCookieWriter authCookieWriter,

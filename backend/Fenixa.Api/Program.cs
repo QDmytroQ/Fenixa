@@ -27,7 +27,7 @@ using Content.Features.CreateDeck;
 using Content.Features.DeleteCard;
 using Content.Features.DeleteDeck;
 using Content.Features.GetDeckCards;
-using Content.Features.GetUserDecks;
+using Content.Features.GetDecks;
 using Content.Features.UpdateCard;
 using Content.Features.UpdateDeck;
 using Study.Features.CardProgressRegistration;
@@ -81,7 +81,7 @@ builder.Services.AddMediatR(cfg =>
         typeof(DeleteCardCommand).Assembly,
         typeof(DeleteDeckCommand).Assembly,
         typeof(GetDeckCardsQuery).Assembly,
-        typeof(GetUserDecksQuery).Assembly,
+        typeof(GetDecksQuery).Assembly,
         typeof(UpdateCardCommand).Assembly,
         typeof(UpdateDeckCommand).Assembly,
 

@@ -7,7 +7,7 @@ public static class GetStudySessionEndpoint
 {
     public static RouteGroupBuilder MapGetStudySessionEndpoint(this RouteGroupBuilder group)
     {
-        group.MapGet("/session", async (
+        group.MapGet("/sessions", async (
             string targetLanguage,
             int maxCards,
             IMediator mediator,

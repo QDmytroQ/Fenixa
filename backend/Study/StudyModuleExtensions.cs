@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using FSRS.Core.Extensions;
+using Shared.Api;
 using Study.Features.GetStudySession;
 using Study.Features.GetStudyStatistics;
 using Study.Features.LogDailyActivity;
@@ -39,7 +40,7 @@ public static class StudyModuleExtensions
 
     public static WebApplication MapStudyEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/study")
+        var group = app.MapGroup(ApiRoutes.StudyBase)
             .WithTags("Study");
 
         group.MapGetStudySessionEndpoint();

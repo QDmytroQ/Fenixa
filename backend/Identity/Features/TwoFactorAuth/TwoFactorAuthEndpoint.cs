@@ -10,7 +10,7 @@ namespace Identity.Features.TwoFactorAuth
     {
         public static RouteGroupBuilder MapTwoFactorAuthEndpoint(this RouteGroupBuilder group)
         {
-            group.MapPost("/two-factor-auth", async (
+            group.MapPost("/two-factor-verifications", async (
                 TwoFactorAuthRequest request,
                 IMediator mediator,
                 ITwoFactorAuthCookieWriter twoFactorAuthCookieWriter,

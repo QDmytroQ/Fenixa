@@ -8,7 +8,7 @@ public static class RefreshTokenEndpoint
 {
     public static RouteGroupBuilder MapRefreshTokenEndpoint(this RouteGroupBuilder group)
     {
-        group.MapPost("/refresh", async (
+        group.MapPost("/sessions/current/refresh", async (
             IMediator mediator,
             IAuthCookieWriter authCookieWriter,
             HttpContext httpContext,

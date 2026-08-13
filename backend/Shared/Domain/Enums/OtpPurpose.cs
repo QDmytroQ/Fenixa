@@ -1,4 +1,6 @@
-﻿namespace Identity.Domain
+﻿
+
+namespace Shared.Domain.Enums
 {
     public enum OtpPurpose
     {

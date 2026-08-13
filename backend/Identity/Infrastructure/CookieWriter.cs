@@ -28,6 +28,7 @@ namespace Identity.Infrastructure
             };
         }
 
+
         protected void AppendCookie(string name, string value, DateTimeOffset expiresAt)
         {
             var options = BuildDefaultOptions();

@@ -1,4 +1,4 @@
-﻿using Mediator;
+﻿using MediatR;
 using Identity.Infrastructure;
 using Shared.Extensions;
 

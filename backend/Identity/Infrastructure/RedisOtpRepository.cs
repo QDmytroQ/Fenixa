@@ -1,6 +1,5 @@
 ﻿using Identity.Domain;
-using System;
-using System.Collections.Generic;
+using Shared.Domain.Enums;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
 

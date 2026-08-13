@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .code-block {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #d9534f;
+            margin: 20px 0;
+        }
+
+        .warning {
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Hello, {{ UserName }}!</h2>
+
+        {{ if Purpose == "EmailVerification" }}
+        <p>To complete your registration and verify your email address, please enter the following code:</p>
+
+        {{ else if Purpose == "TwoFactorAuth" }}
+        <p>You are attempting to log in. Here is your two-factor authentication code:</p>
+
+        {{ else if Purpose == "PasswordReset" }}
+        <p>We received a request to reset the password for your account. Use this code to set up a new password:</p>
+
+        {{ else }}
+        <p>Your one-time passcode is:</p>
+        {{ end }}
+
+        <div class="code-block">
+            {{ Code }}
+        </div>
+
+        <p class="warning">
+            This code is valid until {{ ExpiresAt }}. <br>
+            If you did not make this request, please ignore this email. Your account is secure.
+        </p>
+    </div>
+</body>
+</html>

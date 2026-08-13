@@ -1,26 +1,4 @@
-using Fenixa.Api;
-using Fenixa.Api.Behaviors;
-using Fenixa.Api.Infrastructure;
-using Fenixa.Api.Services;
 using Content;
-using Identity;
-using Identity.Features.LoginUser;
-using Identity.Features.RefreshToken;
-using Identity.Features.RegisterUser;
-using Identity.Features.TwoFactorAuth;
-using Identity.Features.VerifyEmail;
-using Identity.Features.LogOut;
-using Identity.Features.UpdateGeminiKey;
-using Identity.Infrastructure.Options;
-using Profile;
-using Profile.Features.GetUserSettings;
-using Profile.Features.UpdateSettings;
-using Shared.Abstractions;
-using Study;
-using Study.Features.GetStudySession;
-using Study.Features.GetStudyStatistics;
-using Study.Features.LogDailyActivity;
-using Study.Features.ReviewCard;
 using Content.Features.AddCard;
 using Content.Features.CloneDeck;
 using Content.Features.CreateDeck;
@@ -30,7 +8,32 @@ using Content.Features.GetDeckCards;
 using Content.Features.GetDecks;
 using Content.Features.UpdateCard;
 using Content.Features.UpdateDeck;
+using Fenixa.Api;
+using Fenixa.Api.Behaviors;
+using Fenixa.Api.Infrastructure;
+using Fenixa.Api.Services;
+using Identity;
+using Identity.Features.LoginUser;
+using Identity.Features.LogOut;
+using Identity.Features.RefreshToken;
+using Identity.Features.RegisterUser;
+using Identity.Features.TwoFactorAuth;
+using Identity.Features.UpdateGeminiKey;
+using Identity.Features.VerifyEmail;
+using Identity.Infrastructure.Options;
+using Notifications;
+using Notifications.Infrastructure;
+using Profile;
+using Profile.Features.GetUserSettings;
+using Profile.Features.UpdateSettings;
+using Shared.Abstractions;
+using Shared.Contracts;
+using Study;
 using Study.Features.CardProgressRegistration;
+using Study.Features.GetStudySession;
+using Study.Features.GetStudyStatistics;
+using Study.Features.LogDailyActivity;
+using Study.Features.ReviewCard;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +56,8 @@ var cryptoOptions = new CryptoOptions
     Issuer = issuer,
     Audience = audience
 };
+
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserContext, CurrentUserContext>();
@@ -89,19 +94,32 @@ builder.Services.AddMediatR(cfg =>
         typeof(ReviewCardsCommand).Assembly,
         typeof(GetStudySessionQuery).Assembly,
 
-        typeof(GetUserSettingsQuery).Assembly);
+        typeof(GetUserSettingsQuery).Assembly,
 
-    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        typeof(SendOtpCommand).Assembly);
+
+cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
 builder.Services
     .AddIdentityModule(builder.Configuration, cryptoOptions)
     .AddProfileModule(builder.Configuration)
     .AddContentModule(builder.Configuration)
-    .AddStudyModule(builder.Configuration);
+    .AddStudyModule(builder.Configuration)
+    .AddNotificationsModule(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Fenixa_front", policyBuilder =>
+    {
+        policyBuilder.WithOrigins("http://localhost:5173")
+                     .AllowAnyMethod()
+                     .AllowAnyHeader()
+                     .AllowCredentials();
+    });
+});
 
 var app = builder.Build();
 
@@ -112,6 +130,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseCors("Fenixa_front");
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();

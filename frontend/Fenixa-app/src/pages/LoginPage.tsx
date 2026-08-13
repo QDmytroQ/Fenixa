@@ -1,8 +1,8 @@
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { authApi } from '../features/auth/api/authApi'
 import { useAuth } from '../features/auth/AuthProvider'
 import { AuthForm } from '../features/auth/components/AuthForm'
-import { AuthPageLayout } from './AuthPageLayout'
+import { AuthPageHeader, AuthPageLayout, AuthPageSwitchLink } from './AuthPageLayout'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -13,5 +13,13 @@ export function LoginPage() {
     navigate('/')
   }
 
-  return <AuthPageLayout><h1 className="text-2xl font-bold">Welcome back</h1><p className="mt-2 text-slate-500 dark:text-slate-400">Sign in to continue learning.</p><div className="mt-6"><AuthForm mode="login" onSubmit={signIn} /></div><p className="mt-6 text-center text-sm">New here? <Link to="/register" className="text-brand-600 hover:underline">Create an account</Link></p></AuthPageLayout>
+  return (
+    <AuthPageLayout>
+      <AuthPageHeader title="Welcome back" description="Sign in to continue learning." />
+      <div className="mt-6">
+        <AuthForm mode="login" onSubmit={signIn} />
+      </div>
+      <AuthPageSwitchLink label="New here?" linkText="Create an account" to="/register" />
+    </AuthPageLayout>
+  )
 }

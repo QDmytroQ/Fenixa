@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using FSRS.Core.Extensions;
 using Shared.Api;
+using Study.Features.GetStudyCardCounts;
 using Study.Features.GetStudySession;
 using Study.Features.GetStudyStatistics;
 using Study.Features.LogDailyActivity;
@@ -43,6 +44,7 @@ public static class StudyModuleExtensions
         var group = app.MapGroup(ApiRoutes.StudyBase)
             .WithTags("Study");
 
+        group.MapGetStudyCardCountsEndpoint();
         group.MapGetStudySessionEndpoint();
         group.MapReviewCardsEndpoint();
         group.MapLogDailyActivityEndpoint();

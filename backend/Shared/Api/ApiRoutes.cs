@@ -8,4 +8,5 @@ public static class ApiRoutes
     public const string StudyBase = $"/api/{Version}/study";
     public const string IdentityBase = $"/api/{Version}/identity";
     public const string ProfileBase = $"/api/{Version}/profile";
+    public const string NotificationsBase = $"/api/{Version}/notifications";
 }

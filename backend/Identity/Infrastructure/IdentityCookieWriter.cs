@@ -16,6 +16,7 @@ public sealed class IdentityCookieWriter : CookieWriter,
 
     public void Append(string accessToken, DateTimeOffset accessExpiresAt, string refreshToken, DateTimeOffset refreshExpiresAt)
     {
+        
         AppendCookie(AccessTokenCookieName, accessToken, accessExpiresAt);
         AppendCookie(RefreshTokenCookieName, refreshToken, refreshExpiresAt);
     }

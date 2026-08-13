@@ -55,6 +55,11 @@ services:
       - ASPNETCORE_ENVIRONMENT=${APP_ENV}
       - ConnectionStrings__DefaultConnection=Server=fenixa-db;Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;
       - ConnectionStrings__Redis=fenixa-redis:6379,abortConnect=false
+      - Smtp__Host=${SMTP_HOST}
+      - Smtp__Port=${SMTP_PORT}
+      - Smtp__Username=${SMTP_USERNAME}
+      - Smtp__Password=${SMTP_PASSWORD}
+      - Smtp__UseSsl=${SMTP_USE_SSL}
     secrets:
       - source: backend_private_key
         target: /app/keys/private.pem

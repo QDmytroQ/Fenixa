@@ -15,7 +15,11 @@ public sealed class CreateDeckCommandValidator : AbstractValidator<CreateDeckCom
     public CreateDeckCommandValidator()
     {
         RuleFor(x => x.UserId).NotEmpty();
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(DeckConstants.DeckNameMaxLength);
+        RuleFor(x => x.Name)
+            .NotEmpty()
+            .MaximumLength(DeckConstants.DeckNameMaxLength).WithMessage($"Deck name must not exceed {DeckConstants.DeckNameMaxLength} characters.")
+            .Matches(@"^\p{L}+$")
+            .WithMessage("Deck name must contain only letters.");
         RuleFor(x => x.TargetLanguage).NotEmpty().MaximumLength(DeckConstants.TargetLanguageMaxLength);
     }
 }
@@ -53,6 +57,7 @@ public sealed class CreateDeckHandler : IRequestHandler<CreateDeckCommand, Resul
             Name = normalizedName,
             TargetLanguage = request.TargetLanguage,
             IsPublic = request.IsPublic,
+            IsMain = false,
             Code = DeckCodeGenerator.Generate(DeckConstants.DeckCodeLength)
         };
 

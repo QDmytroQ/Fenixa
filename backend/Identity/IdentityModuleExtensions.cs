@@ -11,7 +11,7 @@ using Identity.Infrastructure;
 using Identity.Infrastructure.Options;
 using Identity.Persistence;
 using Shared.Api;
-using Microsoft.AspNetCore.Builder;
+using Shared.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,8 +1,7 @@
 ﻿using Identity.Domain;
 using Identity.Infrastructure.Options;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
+using Shared.Domain.Enums;
 using System.Security.Cryptography;
 using System.Text;
 

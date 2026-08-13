@@ -1,4 +1,5 @@
 ﻿using Identity.Domain;
+using Shared.Domain.Enums;
 
 namespace Identity.Infrastructure
 {

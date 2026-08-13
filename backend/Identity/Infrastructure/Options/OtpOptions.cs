@@ -1,7 +1,4 @@
-﻿using Identity.Domain;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Shared.Domain.Enums;
 
 namespace Identity.Infrastructure.Options
 {

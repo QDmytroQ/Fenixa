@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Identity.Domain;
+using Shared.Domain.Enums;
 using Identity.Infrastructure;
 using Identity.Persistence;
 using MediatR;

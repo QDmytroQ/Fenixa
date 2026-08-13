@@ -5,6 +5,7 @@ COPY *.slnx ./
 COPY Identity/*.csproj Identity/
 COPY Profile/*.csproj Profile/
 COPY Shared/*.csproj Shared/
+COPY Notifications/*.csproj Notifications/
 COPY Content/*.csproj Content/
 COPY Study/*.csproj Study/
 COPY Fenixa.Api/*.csproj Fenixa.Api/

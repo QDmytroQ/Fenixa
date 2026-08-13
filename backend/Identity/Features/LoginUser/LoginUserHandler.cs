@@ -4,6 +4,8 @@ using Identity.Infrastructure;
 using Identity.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Shared.Contracts;
+using Shared.Domain.Enums;
 using Shared.IntegrationEvents;
 using Shared.OperationResults;
 
@@ -21,7 +23,7 @@ public sealed class LoginUserCommandValidator : AbstractValidator<LoginUserComma
 public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<LoginUserAuthResult>>
 {
     private readonly IdentityDbContext _dbContext;
-    private readonly IPublisher _publisher;
+    private readonly IMediator _mediator;
     private readonly IUserPasswordHasher _passwordHasher;
     private readonly IOtpService _otpService;
     private readonly ITwoFactorTokenGenerator _twoFactorTokenGenerator;
@@ -29,14 +31,14 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<
 
     public LoginUserHandler(
         IdentityDbContext dbContext,
-        IPublisher publisher,
+        IMediator mediator,
         IUserPasswordHasher passwordHasher,
         IOtpService otpService,
         IEmailVerificationTokenGenerator emailVerificationTokenGenerator,
         ITwoFactorTokenGenerator twoFactorTokenGenerator)
     {
         _dbContext = dbContext;
-        _publisher = publisher;
+        _mediator = mediator;
         _passwordHasher = passwordHasher;
         _otpService = otpService;
         _twoFactorTokenGenerator = twoFactorTokenGenerator;
@@ -74,9 +76,15 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<
                 OtpPurpose.EmailVerification,
                 cancellationToken);
 
-            await _publisher.Publish(
-                new EmailVerificationRequested(user.Id, user.Username, user.Email, otpGenerationResult.Code),
-                cancellationToken);
+            var command = new SendOtpCommand(
+                Email: user.Email,
+                Username: user.Username,
+                Code: otpGenerationResult.Code,
+                Purpose: OtpPurpose.EmailVerification,
+                ExpiresAt: otpGenerationResult.ExpiresAt
+            );
+
+            await _mediator.Send(command, cancellationToken);
 
             var emailConfirmationToken = _emailVerificationTokenGenerator.Generate(user.Id, otpGenerationResult.ExpiresAt);
 
@@ -94,8 +102,15 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<
                 OtpPurpose.TwoFactorAuth,
                 cancellationToken);
 
-            await _publisher.Publish(
-                new TwoFactorAuthRequested(user.Id, user.Username, user.Email, otpGenerationResult.Code), cancellationToken);
+            var command = new SendOtpCommand(
+                Email: user.Email,
+                Username: user.Username,
+                Code: otpGenerationResult.Code,
+                Purpose: OtpPurpose.TwoFactorAuth,
+                ExpiresAt: otpGenerationResult.ExpiresAt
+            );
+
+            await _mediator.Send(command, cancellationToken);
 
             var twoFactorToken = _twoFactorTokenGenerator.Generate(user.Id, otpGenerationResult.ExpiresAt);
 

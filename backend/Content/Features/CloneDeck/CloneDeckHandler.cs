@@ -67,7 +67,7 @@ public sealed class CloneDeckHandler : IRequestHandler<CloneDeckCommand, Result<
             Id = newDeckId,
             UserId = request.UserId,
             Name = targetDeckName,
-            TargetLanguage = sourceDeck.TargetLanguage,
+            ActiveLanguagePair = sourceDeck.ActiveLanguagePair,
             IsPublic = false,
             IsMain = false,
             Code = string.Empty,

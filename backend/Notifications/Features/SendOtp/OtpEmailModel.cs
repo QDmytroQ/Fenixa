@@ -4,5 +4,5 @@ using System.Text;
 
 namespace Notifications.Features.SendOtp
 {
-    public record OtpEmailModel(string UserName, string Code, string Purpose, string ExpiresAt);
+    public record OtpEmailModel(string Username, string Code, string Purpose, string ExpiresAt);
 }

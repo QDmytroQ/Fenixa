@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios'
 
-/** Serializes recovery from an expired access token so every failed request retries after one refresh. */
+/** Serializes recovery from an expired access token so every failed request retries after one session restore. */
 export class AuthRequestQueue {
   private pending: Array<{ resolve: () => void; reject: (reason: unknown) => void }> = []
   private refreshing = false

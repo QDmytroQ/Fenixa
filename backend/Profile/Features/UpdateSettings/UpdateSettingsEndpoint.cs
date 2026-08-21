@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Profile.Features.UpdateSettings;
 
@@ -7,7 +8,7 @@ public sealed record UpdateSettingsRequest(
     string? Timezone,
     string? Theme,
     string? AppLanguage,
-    string? TargetLanguage,
+    string? ActiveLanguagePair,
     string? DailyReminderTime);
 
 public static class UpdateSettingsEndpoint
@@ -30,11 +31,11 @@ public static class UpdateSettingsEndpoint
                 request.Timezone,
                 request.Theme,
                 request.AppLanguage,
-                request.TargetLanguage,
+                request.ActiveLanguagePair,
                 request.DailyReminderTime);
 
-            await mediator.Send(command, cancellationToken);
-            return Results.NoContent();
+            var result = await mediator.Send(command, cancellationToken);
+            return result.ToHttpResult(Results.NoContent);
         })
         .RequireAuthorization();
 

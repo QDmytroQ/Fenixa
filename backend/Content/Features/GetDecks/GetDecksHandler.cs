@@ -45,7 +45,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
 
         if (!string.IsNullOrWhiteSpace(request.Category))
         {
-            query = query.Where(d => d.TargetLanguage == request.Category);
+            query = query.Where(d => d.ActiveLanguagePair == request.Category);
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -57,7 +57,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
             .Select(d => new DeckSummaryDto(
                 d.Id,
                 d.Name,
-                d.TargetLanguage,
+                d.ActiveLanguagePair,
                 d.IsPublic,
                 d.Cards.Count))
             .ToListAsync(cancellationToken);
@@ -84,7 +84,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
 
         if (!string.IsNullOrWhiteSpace(request.Category))
         {
-            query = query.Where(d => d.TargetLanguage == request.Category);
+            query = query.Where(d => d.ActiveLanguagePair == request.Category);
         }
 
         var decks = await query
@@ -92,7 +92,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
             .Select(d => new DeckSummaryDto(
                 d.Id,
                 d.Name,
-                d.TargetLanguage,
+                d.ActiveLanguagePair,
                 d.IsPublic,
                 d.Cards.Count))
             .ToListAsync(cancellationToken);

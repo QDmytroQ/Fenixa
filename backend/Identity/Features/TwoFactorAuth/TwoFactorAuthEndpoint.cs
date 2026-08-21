@@ -1,5 +1,6 @@
 ﻿using Identity.Infrastructure;
 using MediatR;
+using Identity.Domain;
 using Shared.Abstractions;
 using Shared.Extensions;
 
@@ -13,7 +14,6 @@ namespace Identity.Features.TwoFactorAuth
             group.MapPost("/two-factor-verifications", async (
                 TwoFactorAuthRequest request,
                 IMediator mediator,
-                ITwoFactorAuthCookieWriter twoFactorAuthCookieWriter,
                 IAuthCookieWriter authCookieWriter,
                 ICurrentUserContext currentUserContext,
                 CancellationToken cancellationToken) =>
@@ -23,16 +23,14 @@ namespace Identity.Features.TwoFactorAuth
 
                 return result.ToHttpResult(auth =>
                 {
-
-                    twoFactorAuthCookieWriter.Clear();
+                    authCookieWriter.ClearAll();
                     authCookieWriter.Append(
                         auth.AccessToken, 
                         auth.AccessExpires, 
                         auth.RawRefreshToken, 
                         auth.RefreshExpires
                     );
-                    return Results.Ok(
-                        new TwoFactorAuthResponse(auth.UserId));
+                    return Results.Ok(new AuthStateResponse(AuthStates.Authenticated));
                 });
             }).RequireAuthorization("TwoFactorAuthOnly");
 

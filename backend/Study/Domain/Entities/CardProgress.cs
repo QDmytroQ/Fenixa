@@ -6,7 +6,7 @@ public class CardProgress
 {
     public Guid UserId { get; set; }
     public Guid CardId { get; set; }
-    public string TargetLanguage { get; set; } = string.Empty;
+    public string ActiveLanguagePair { get; set; } = string.Empty;
     public CardDirection Direction { get; set; }
     public CardStatus Status { get; set; }
     public int? Step { get; set; }
@@ -15,5 +15,3 @@ public class CardProgress
     public double? Stability { get; set; }
     public double? Difficulty { get; set; }
 }
-
-

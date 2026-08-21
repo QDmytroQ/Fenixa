@@ -1,5 +1,6 @@
 using Identity.Infrastructure;
 using MediatR;
+using Identity.Domain;
 using Shared.Extensions;
 
 namespace Identity.Features.RegisterUser;
@@ -14,6 +15,7 @@ public static class RegisterUserEndpoint
             RegisterUserRequest request,
             IMediator mediator,
             IEmailVerificationCookieWriter emailVerificationCookieWriter,
+            IAuthCookieWriter authCookieWriter,
             CancellationToken cancellationToken) =>
         {
             var command = new RegisterUserCommand(request.Username, request.Email, request.Password);
@@ -21,9 +23,9 @@ public static class RegisterUserEndpoint
 
             return result.ToHttpResult(auth =>
             {
+                authCookieWriter.ClearAll();
                 emailVerificationCookieWriter.Append(auth.Token, auth.ExpiresAt);
-                return Results.Ok(
-                    new RegisterUserResponse(auth.UserId, $"To complete your registration, enter the confirmation code sent to your email address. The code will expire at {auth.ExpiresAt}."));
+                return Results.Ok(new AuthStateResponse(AuthStates.RequiresVerification));
             });
         });
 

@@ -11,6 +11,7 @@ using Identity.Infrastructure;
 using Identity.Infrastructure.Options;
 using Identity.Persistence;
 using Shared.Api;
+using Shared.Abstractions;
 using Shared.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -57,6 +58,7 @@ public static class IdentityModuleExtensions
         services.AddScoped<IEmailVerificationTokenGenerator, EmailVerificationTokenGenerator>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IOtpRepository, RedisOtpRepository>();
+        services.AddScoped<IUserInfoReader, Integration.UserInfoReader>();
 
         services.AddValidatorsFromAssembly(typeof(RegisterUserCommandValidator).Assembly);
         services.AddValidatorsFromAssembly(typeof(LoginUserCommandValidator).Assembly);
@@ -75,7 +77,7 @@ public static class IdentityModuleExtensions
 
         group.MapRegisterUserEndpoint();
         group.MapLoginUserEndpoint();
-        group.MapRefreshTokenEndpoint();
+        group.MapSessionRestoreEndpoint();
         group.MapUpdateGeminiKeyEndpoint();
         group.MapLogoutUserEndpoint();
         group.MapVerifyEmailEndpoint();

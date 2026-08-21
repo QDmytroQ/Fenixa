@@ -6,7 +6,6 @@ public class ScribanTemplateRenderer : ITemplateRenderer
 {
     public async Task<string> RenderAsync<TModel>(string templatePath, TModel model)
     {
-        // Перевіряємо чи існує файл, щоб дати зрозумілу помилку
         if (!File.Exists(templatePath))
         {
             throw new FileNotFoundException($"Шаблон не знайдено за шляхом: {templatePath}");

@@ -1,5 +1,6 @@
 ﻿using Identity.Infrastructure;
 using MediatR;
+using Identity.Domain;
 using Shared.Abstractions;
 using Shared.Extensions;
 
@@ -14,7 +15,6 @@ namespace Identity.Features.VerifyEmail
                 VerifyEmailRequest verifyEmailRequest,
                 IMediator mediator,
                 IAuthCookieWriter authCookieWriter,
-                IEmailVerificationCookieWriter emailVerificationCookieWriter,
                 HttpContext httpContext,
                 ICurrentUserContext currentUser,
                 CancellationToken cancellationToken) =>
@@ -24,7 +24,7 @@ namespace Identity.Features.VerifyEmail
 
                 return result.ToHttpResult(auth =>
                 {
-                    emailVerificationCookieWriter.Clear();
+                    authCookieWriter.ClearAll();
 
                     authCookieWriter.Append(
                         auth.AccessToken,
@@ -33,7 +33,7 @@ namespace Identity.Features.VerifyEmail
                         auth.RefreshExpires
                         );
 
-                    return Results.Ok(new VerifyEmailResponse(auth.UserId));
+                    return Results.Ok(new AuthStateResponse(AuthStates.Authenticated));
                 });
             }).RequireAuthorization("EmailVerificationOnly");
 

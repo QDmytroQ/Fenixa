@@ -113,23 +113,3 @@ public sealed class RegisterUserHandler : IRequestHandler<RegisterUserCommand, R
         return Result.Success(new RegisterUserAuthResult(user.Id, token, otpGenerationResult.ExpiresAt));
     }
 }
-
-/*
- * 
- 
-var refreshTokenPair = _refreshTokenGenerator.Generate();
-
-        var refreshToken = new Domain.Entities.RefreshToken
-        {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            Token = refreshTokenPair.TokenHash,
-            IsValid = true,
-            Created = DateTimeOffset.UtcNow,
-            Expires = refreshTokenPair.Expires
-        };
-
-_dbContext.RefreshTokens.Add(refreshToken);
-
-        var accessToken = _jwtProvider.GenerateAccessToken(user.Id);
-*/

@@ -1,66 +1,72 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
-import { studyApi } from '../study/api/studyApi'
-import type { LearningProgressSummary } from '../study/types'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
+import { useAppSettings } from '../profile/AppSettingsProvider'
 import { authApi } from './api/authApi'
+import type { AuthState, ServerAuthState } from './types'
 
-type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated'
 interface AuthContextValue {
-  status: AuthStatus
-  progressSummary: LearningProgressSummary | null
-  authenticate: () => Promise<void>
+  status: AuthState
+  restoreSession: () => Promise<ServerAuthState>
+  applyAuthState: (state: ServerAuthState) => Promise<void>
   signOut: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
-const refreshBeforeExpiryMs = 14 * 60 * 1000
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [status, setStatus] = useState<AuthStatus>('checking')
-  const [progressSummary, setProgressSummary] = useState<LearningProgressSummary | null>(null)
+  const { clearAppSettings, loadAppSettings } = useAppSettings()
+  const [status, setStatus] = useState<AuthState>('loading')
+  const didBootstrap = useRef(false)
 
-  const loadLearningProgressSummary = useCallback(async () => {
-    const response = await studyApi.getLearningProgressSummary()
-    setProgressSummary(response.data)
+  const clearLocalSession = useCallback(() => {
+    clearAppSettings()
+  }, [clearAppSettings])
+
+  const hydrateAuthenticatedSession = useCallback(async () => {
+    await loadAppSettings()
+  }, [loadAppSettings])
+
+  const applyAuthState = useCallback(async (state: ServerAuthState) => {
+    if (state !== 'authenticated') {
+      clearLocalSession()
+      setStatus(state)
+      return
+    }
+
+    try {
+      await hydrateAuthenticatedSession()
+    } catch { /* Auth state remains valid when profile data is temporarily unavailable. */ }
+
     setStatus('authenticated')
-  }, [])
+  }, [clearLocalSession, hydrateAuthenticatedSession])
 
-  const authenticate = useCallback(async () => {
-    await loadLearningProgressSummary()
-  }, [loadLearningProgressSummary])
+  const restoreSession = useCallback(async () => {
+    const response = await authApi.restore()
+    await applyAuthState(response.data.state)
+    return response.data.state
+  }, [applyAuthState])
 
   const signOut = useCallback(async () => {
-    try { await authApi.logout() } finally { setProgressSummary(null); setStatus('unauthenticated') }
-  }, [])
-
-  useEffect(() => {
-    let alive = true
-    const bootstrap = async () => {
-      try {
-        await loadLearningProgressSummary()
-      } catch {
-        try {
-          await authApi.refresh()
-          await loadLearningProgressSummary()
-        } catch {
-          if (alive) { setProgressSummary(null); setStatus('unauthenticated') }
-        }
-      }
+    try {
+      const response = await authApi.logout()
+      await applyAuthState(response.data.state)
+    } catch {
+      clearLocalSession()
+      setStatus('unauthenticated')
     }
-    void bootstrap()
-    return () => { alive = false }
-  }, [loadLearningProgressSummary])
+  }, [applyAuthState, clearLocalSession])
 
   useEffect(() => {
-    if (status !== 'authenticated') return
-    const timer = window.setInterval(() => {
-      void authApi.refresh().catch(() => { setProgressSummary(null); setStatus('unauthenticated') })
-    }, refreshBeforeExpiryMs)
-    return () => window.clearInterval(timer)
-  }, [status])
+    if (didBootstrap.current) return
+    didBootstrap.current = true
+    void restoreSession().catch(() => {
+      clearLocalSession()
+      setStatus('unauthenticated')
+    })
+  }, [clearLocalSession, restoreSession])
 
   const value = useMemo(
-    () => ({ status, progressSummary, authenticate, signOut }),
-    [authenticate, progressSummary, signOut, status],
+    () => ({ status, restoreSession, applyAuthState, signOut }),
+    [applyAuthState, restoreSession, signOut, status],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

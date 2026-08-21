@@ -1,9 +1,9 @@
 using MediatR;
-using Shared.IntegrationEvents;
+using Shared.OperationResults;
 
 namespace Profile.Features.GetUserSettings;
 
-public sealed record GetUserSettingsQuery(Guid UserId) : IRequest<GetUserSettingsResponse>;
+public sealed record GetUserSettingsQuery(Guid UserId) : IRequest<Result<GetUserSettingsResponse>>;
 
 public sealed record GetUserSettingsResponse(
     Guid UserId,
@@ -12,5 +12,6 @@ public sealed record GetUserSettingsResponse(
     string Timezone,
     string Theme,
     string AppLanguage,
-    string TargetLanguage,
-    string DailyReminderTime);
+    string ActiveLanguagePair,
+    string DailyReminderTime,
+    bool IsOnboardingCompleted);

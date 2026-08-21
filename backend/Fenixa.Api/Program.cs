@@ -22,8 +22,10 @@ using Identity.Features.UpdateGeminiKey;
 using Identity.Features.VerifyEmail;
 using Identity.Infrastructure.Options;
 using Notifications;
+using Notifications.Features.SendOtp;
 using Notifications.Infrastructure;
 using Profile;
+using Profile.Features.CompleteOnboarding;
 using Profile.Features.GetUserSettings;
 using Profile.Features.UpdateSettings;
 using Shared.Abstractions;
@@ -95,10 +97,12 @@ builder.Services.AddMediatR(cfg =>
         typeof(GetStudySessionQuery).Assembly,
 
         typeof(GetUserSettingsQuery).Assembly,
+        typeof(CompleteOnboardingCommand).Assembly,
 
-        typeof(SendOtpCommand).Assembly);
+        typeof(SendOtpCommand).Assembly,
+        typeof(SendOtpHandler).Assembly);
 
-cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
 builder.Services

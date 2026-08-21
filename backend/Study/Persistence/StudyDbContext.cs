@@ -11,12 +11,12 @@ public sealed class StudyDbContext : DbContext
     }
 
     public DbSet<CardProgress> CardProgress => Set<CardProgress>();
-    public DbSet<UserStatistics> UserStatistics => Set<UserStatistics>();
+    public DbSet<LearningStatistics> LearningStatistics => Set<LearningStatistics>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("study");
         modelBuilder.ApplyConfiguration(new CardProgressConfiguration());
-        modelBuilder.ApplyConfiguration(new UserStatisticsConfiguration());
+        modelBuilder.ApplyConfiguration(new LearningStatisticsConfiguration());
     }
 }

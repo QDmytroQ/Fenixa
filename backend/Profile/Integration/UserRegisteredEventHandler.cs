@@ -15,6 +15,6 @@ public sealed class UserRegisteredEventHandler : INotificationHandler<UserRegist
 
     public Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return Task.CompletedTask;
     }
 }

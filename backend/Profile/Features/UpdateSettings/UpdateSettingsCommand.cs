@@ -1,4 +1,5 @@
 using MediatR;
+using Shared.OperationResults;
 
 namespace Profile.Features.UpdateSettings;
 
@@ -7,5 +8,5 @@ public sealed record UpdateSettingsCommand(
     string? Timezone,
     string? Theme,
     string? AppLanguage,
-    string? TargetLanguage,
-    string? DailyReminderTime) : IRequest;
+    string? ActiveLanguagePair,
+    string? DailyReminderTime) : IRequest<Result>;

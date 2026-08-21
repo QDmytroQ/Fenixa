@@ -5,7 +5,7 @@ using Shared.Extensions;
 
 namespace Content.Features.CreateDeck;
 
-public sealed record CreateDeckRequest(string Name, string TargetLanguage, bool IsPublic);
+public sealed record CreateDeckRequest(string Name, string ActiveLanguagePair, bool IsPublic);
 
 public static class CreateDeckEndpoint
 {
@@ -25,7 +25,7 @@ public static class CreateDeckEndpoint
             var command = new CreateDeckCommand(
                 currentUser.UserId,
                 request.Name,
-                request.TargetLanguage,
+                request.ActiveLanguagePair,
                 request.IsPublic);
 
             var response = await mediator.Send(command, cancellationToken);

@@ -28,10 +28,12 @@ public class SendOtpHandler : IRequestHandler<SendOtpCommand>
             _ => "Your Verification Code"
         };
 
+        Console.WriteLine($"Sending OTP email to {request.Email} for purpose: {request.Purpose}, code: {request.Code}, expires at: {request.ExpiresAt}");
+
         var formattedExpiration = request.ExpiresAt.ToString("HH:mm");
 
         var model = new OtpEmailModel(
-            UserName: request.Username,
+            Username: request.Username,
             Code: request.Code,
             Purpose: request.Purpose.ToString(),
             ExpiresAt: formattedExpiration

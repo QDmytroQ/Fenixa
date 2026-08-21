@@ -16,6 +16,7 @@ public static class LoginUserEndpoint
             IMediator mediator,
             ITwoFactorAuthCookieWriter twoFactorAuthCookieWriter,
             IEmailVerificationCookieWriter emailConfirmationCookieWriter,
+            IAuthCookieWriter authCookieWriter,
             HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
@@ -24,26 +25,22 @@ public static class LoginUserEndpoint
 
             return result.ToHttpResult(auth =>
             {
+                authCookieWriter.ClearAll();
+
                 if (auth.Status == LoginFlowStatus.RequiresEmailConfirmation)
                 {
                     emailConfirmationCookieWriter.Append(
                         auth.EmailConfirmationToken!,
                         auth.ExpiresAt!.Value);
 
-                    return Results.Ok(new LoginUserResponse(
-                        UserId: auth.UserId,
-                        NextStep: auth.Status.ToString()
-                    ));
+                    return Results.Ok(new AuthStateResponse(AuthStates.RequiresVerification));
                 }
 
                 twoFactorAuthCookieWriter.Append(
                     auth.TwoFactorToken!,
                     auth.ExpiresAt!.Value);
 
-                return Results.Ok(new LoginUserResponse(
-                    UserId: auth.UserId,
-                    NextStep: auth.Status.ToString() // Поверне "RequiresTwoFactor"
-                ));
+                return Results.Ok(new AuthStateResponse(AuthStates.RequiresTwoFactor));
             });
         });
 

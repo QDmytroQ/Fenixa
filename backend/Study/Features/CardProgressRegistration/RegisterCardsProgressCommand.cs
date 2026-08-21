@@ -6,5 +6,5 @@ namespace Study.Features.CardProgressRegistration
         Guid UserId,
         IReadOnlyList<CardRegistrationInfo> Cards) : IRequest;
 
-    public sealed record CardRegistrationInfo(Guid CardId, string TargetLanguage);
+    public sealed record CardRegistrationInfo(Guid CardId, string ActiveLanguagePair);
 }

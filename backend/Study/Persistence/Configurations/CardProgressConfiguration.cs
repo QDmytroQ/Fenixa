@@ -12,7 +12,7 @@ public sealed class CardProgressConfiguration : IEntityTypeConfiguration<CardPro
 
         builder.HasKey(cp => new { cp.UserId, cp.CardId, cp.Direction });
         
-        builder.Property(cp => cp.TargetLanguage)
+        builder.Property(cp => cp.ActiveLanguagePair)
             .IsRequired()
             .HasMaxLength(16);
 
@@ -43,7 +43,7 @@ public sealed class CardProgressConfiguration : IEntityTypeConfiguration<CardPro
         builder.HasIndex(cp => new
         {
             cp.UserId,
-            cp.TargetLanguage,
+            cp.ActiveLanguagePair,
             cp.Direction,
             cp.NextReviewDate
         });

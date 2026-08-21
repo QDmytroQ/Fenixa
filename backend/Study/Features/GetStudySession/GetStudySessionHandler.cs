@@ -31,7 +31,7 @@ public sealed class GetStudySessionHandler : IRequestHandler<GetStudySessionQuer
         // 1. Витягуємо прогрес слів для сесії (FSRS логіка)
         var progresses = await _progressProvider.GetProgressesForSessionAsync(
             request.UserId,
-            request.TargetLanguage,
+            request.ActiveLanguagePair,
             request.MaxCards,
             cancellationToken);
 

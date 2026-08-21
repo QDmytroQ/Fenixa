@@ -6,7 +6,7 @@ namespace Study.Domain.interfaces
     {
         Task<List<CardProgress>> GetProgressesForSessionAsync(
             Guid userId,
-            string targetLanguage,
+            string activeLanguagePair,
             int maxCards,
             CancellationToken cancellationToken);
     }

@@ -8,13 +8,20 @@ using System.Security.Cryptography;
 
 namespace Identity
 {
+    public static class IdentityAuthenticationSchemes
+    {
+        public const string Access = JwtBearerDefaults.AuthenticationScheme;
+        public const string EmailVerification = "EmailVerificationScheme";
+        public const string TwoFactor = "TwoFactorAuthScheme";
+    }
+
     public static class ApiExstensions
     {
         public static IServiceCollection AddApiAuthentication(this IServiceCollection services, CryptoOptions cryptoOptions)
         {
-            const string defaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            const string emailVerificationScheme = "EmailVerificationScheme";
-            const string TwoFactorAuthScheme = "TwoFactorAuthScheme";
+            const string defaultScheme = IdentityAuthenticationSchemes.Access;
+            const string emailVerificationScheme = IdentityAuthenticationSchemes.EmailVerification;
+            const string TwoFactorAuthScheme = IdentityAuthenticationSchemes.TwoFactor;
 
             var rsa = RSA.Create();
             rsa.ImportFromPem(cryptoOptions.PublicKey);

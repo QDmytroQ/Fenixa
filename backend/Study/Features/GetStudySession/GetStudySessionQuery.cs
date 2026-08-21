@@ -5,7 +5,7 @@ namespace Study.Features.GetStudySession;
 
 public sealed record GetStudySessionQuery(
     Guid UserId,
-    string TargetLanguage,
+    string ActiveLanguagePair,
     int MaxCards) : IRequest<GetStudySessionResponse>;
 
 public sealed record StudyCardDto(

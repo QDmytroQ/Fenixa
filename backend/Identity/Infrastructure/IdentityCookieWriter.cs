@@ -27,6 +27,14 @@ public sealed class IdentityCookieWriter : CookieWriter,
         DeleteCookie(RefreshTokenCookieName);
     }
 
+    void IAuthCookieWriter.ClearAll()
+    {
+        DeleteCookie(AccessTokenCookieName);
+        DeleteCookie(RefreshTokenCookieName);
+        DeleteCookie(EmailVerificationCookieName);
+        DeleteCookie(TwoFactorAuthCookieName);
+    }
+
     void IEmailVerificationCookieWriter.Append(string token, DateTimeOffset expiresAt) =>
         AppendCookie(EmailVerificationCookieName, token, expiresAt);
 

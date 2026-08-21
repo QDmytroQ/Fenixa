@@ -18,7 +18,7 @@ namespace Study.Persistence
 
         public async Task<List<CardProgress>> GetProgressesForSessionAsync(
             Guid userId,
-            string targetLanguage,
+            string activeLanguagePair,
             int maxCards,
             CancellationToken cancellationToken)
         {
@@ -28,7 +28,7 @@ namespace Study.Persistence
             // 1. Беремо картки, які час повторювати
             var dueProgresses = await _studyContext.CardProgress
                 .Where(x => x.UserId == userId
-                         && x.TargetLanguage == targetLanguage
+                         && x.ActiveLanguagePair == activeLanguagePair
                          && x.Status != CardStatus.New
                          && x.NextReviewDate <= now)
                 .OrderBy(x => x.NextReviewDate)
@@ -46,7 +46,7 @@ namespace Study.Persistence
             {
                 var newProgresses = await _studyContext.CardProgress
                     .Where(x => x.UserId == userId
-                             && x.TargetLanguage == targetLanguage
+                             && x.ActiveLanguagePair == activeLanguagePair
                              && x.Status == CardStatus.New)
                     .OrderBy(x => x.CardId)
                     .Take(remainingLimit * 2)

@@ -34,6 +34,11 @@ namespace Study.Persistence.Migrations
                     b.Property<int>("Direction")
                         .HasColumnType("int");
 
+                    b.Property<string>("ActiveLanguagePair")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
                     b.Property<double?>("Difficulty")
                         .HasColumnType("float");
 
@@ -54,23 +59,21 @@ namespace Study.Persistence.Migrations
                     b.Property<int?>("Step")
                         .HasColumnType("int");
 
-                    b.Property<string>("TargetLanguage")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("nvarchar(16)");
-
                     b.HasKey("UserId", "CardId", "Direction");
 
-                    b.HasIndex("UserId", "TargetLanguage", "Direction", "NextReviewDate");
+                    b.HasIndex("UserId", "ActiveLanguagePair", "Direction", "NextReviewDate");
 
                     b.ToTable("cards_progress", "study");
                 });
 
-            modelBuilder.Entity("Study.Domain.Entities.UserStatistics", b =>
+            modelBuilder.Entity("Study.Domain.Entities.LearningStatistics", b =>
                 {
                     b.Property<Guid>("UserId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActiveLanguagePair")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<int>("CurrentStreak")
                         .HasColumnType("int");
@@ -84,7 +87,7 @@ namespace Study.Persistence.Migrations
                     b.Property<int>("ReviewedCards")
                         .HasColumnType("int");
 
-                    b.HasKey("UserId");
+                    b.HasKey("UserId", "ActiveLanguagePair");
 
                     b.ToTable("user_statistics", "study");
                 });

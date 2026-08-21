@@ -48,7 +48,7 @@ namespace Study.Features.CardProgressRegistration
             {
                 UserId = userId,
                 CardId = card.CardId,
-                TargetLanguage = card.TargetLanguage,
+                ActiveLanguagePair = card.ActiveLanguagePair,
                 Direction = direction,
 
                 Status = CardStatus.New,

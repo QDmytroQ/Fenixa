@@ -14,7 +14,7 @@ public sealed record GetDecksQuery(
 public sealed record DeckSummaryDto(
     Guid Id,
     string Name,
-    string TargetLanguage,
+    string ActiveLanguagePair,
     bool IsPublic,
     int CardCount);
 

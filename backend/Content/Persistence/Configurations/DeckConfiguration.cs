@@ -21,9 +21,9 @@ public sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
             .HasMaxLength(DeckConstants.DeckNameMaxLength)
             .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
-        builder.Property(d => d.TargetLanguage)
+        builder.Property(d => d.ActiveLanguagePair)
             .IsRequired()
-            .HasMaxLength(DeckConstants.TargetLanguageMaxLength);
+            .HasMaxLength(DeckConstants.ActiveLanguagePairMaxLength);
 
         builder.Property(d => d.IsPublic)
             .IsRequired();

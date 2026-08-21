@@ -4,8 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Profile.Features.CompleteOnboarding;
+using Profile.Features.GetAppSettings;
 using Profile.Features.GetUserSettings;
+using Profile.Features.LanguagePairs;
 using Profile.Features.UpdateSettings;
+using Profile.Infrastructure;
 using Profile.Persistence;
 using Shared.Api;
 
@@ -22,6 +26,8 @@ public static class ProfileModuleExtensions
                 configuration.GetConnectionString("DefaultConnection"),
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "profile")));
 
+
+        services.AddHostedService<ProcessOutboxMessagesJob>();
         services.AddValidatorsFromAssembly(typeof(UpdateSettingsCommandValidator).Assembly);
 
         return services;
@@ -33,7 +39,11 @@ public static class ProfileModuleExtensions
             .WithTags("Profile");
 
         group.MapGetUserSettingsEndpoint();
+        group.MapGetAppSettingsEndpoint();
         group.MapUpdateSettingsEndpoint();
+        group.MapCompleteOnboardingEndpoint();
+        group.MapLanguagePairEndpoints();
+        
 
         return app;
     }

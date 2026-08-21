@@ -10,11 +10,15 @@ public sealed class ProfileDbContext : DbContext
     {
     }
 
-    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
+    public DbSet<AppSettings> AppSettings => Set<AppSettings>();
+    public DbSet<LanguagePair> LanguagePairs => Set<LanguagePair>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("profile");
-        modelBuilder.ApplyConfiguration(new UserSettingsConfiguration());
+        modelBuilder.ApplyConfiguration(new AppSettingsConfiguration());
+        modelBuilder.ApplyConfiguration(new LanguagePairConfiguration());
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
     }
 }

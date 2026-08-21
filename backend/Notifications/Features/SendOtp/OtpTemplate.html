@@ -31,15 +31,15 @@
 </head>
 <body>
     <div class="container">
-        <h2>Hello, {{ UserName }}!</h2>
+        <h2>Hello, {{ username }}!</h2>
 
-        {{ if Purpose == "EmailVerification" }}
+        {{ if purpose == "EmailVerification" }}
         <p>To complete your registration and verify your email address, please enter the following code:</p>
 
-        {{ else if Purpose == "TwoFactorAuth" }}
+        {{ else if purpose == "TwoFactorAuth" }}
         <p>You are attempting to log in. Here is your two-factor authentication code:</p>
 
-        {{ else if Purpose == "PasswordReset" }}
+        {{ else if purpose == "PasswordReset" }}
         <p>We received a request to reset the password for your account. Use this code to set up a new password:</p>
 
         {{ else }}
@@ -47,11 +47,11 @@
         {{ end }}
 
         <div class="code-block">
-            {{ Code }}
+            {{ code }}
         </div>
 
         <p class="warning">
-            This code is valid until {{ ExpiresAt }}. <br>
+            This code is valid until {{ expires_at }}. <br>
             If you did not make this request, please ignore this email. Your account is secure.
         </p>
     </div>

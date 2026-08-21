@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Identity.Infrastructure;
-using Shared.Extensions;
+using Identity.Domain;
 
 namespace Identity.Features.LogOut
 {
@@ -15,21 +15,15 @@ namespace Identity.Features.LogOut
                 CancellationToken cancellationToken) =>
             {
                 var refreshToken = httpContext.Request.Cookies[IdentityCookieWriter.RefreshTokenCookieName];
-                if (string.IsNullOrWhiteSpace(refreshToken))
+                if (!string.IsNullOrWhiteSpace(refreshToken))
                 {
-                    return Results.Unauthorized();
+                    var command = new LogoutUserCommand(refreshToken);
+                    await mediator.Send(command, cancellationToken);
                 }
 
-                var command = new LogoutUserCommand(refreshToken);
-                var result = await mediator.Send(command, cancellationToken);
-
-                return result.ToHttpResult( () =>
-                {
-                    authCookieWriter.Clear();
-
-                    return Results.Ok();
-                });
-            }).RequireAuthorization();
+                authCookieWriter.ClearAll();
+                return Results.Ok(new AuthStateResponse(AuthStates.Unauthenticated));
+            });
 
             return group;
         }

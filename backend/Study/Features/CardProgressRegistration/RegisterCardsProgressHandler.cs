@@ -54,7 +54,7 @@ namespace Study.Features.CardProgressRegistration
                 Status = CardStatus.New,
                 Step = null,
                 NextReviewDate = now,
-                LastReviewedAt = null,
+                LastReviewedAt = now,
                 Stability = null,
                 Difficulty = null,
             };

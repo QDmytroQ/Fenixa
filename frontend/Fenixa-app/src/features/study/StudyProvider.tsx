@@ -13,7 +13,7 @@ const StudyContext = createContext<StudyContextValue | null>(null)
 
 export function StudyProvider({ children }: PropsWithChildren) {
   const { status } = useAuth()
-  const { appSettings } = useAppSettings()
+  const { appSettings, activeLanguagePair } = useAppSettings()
   const [progressSummary, setProgressSummary] = useState<LearningProgressSummary | null>(null)
 
   const refreshProgressSummary = useCallback(async (activeLanguagePair: string) => {
@@ -26,13 +26,13 @@ export function StudyProvider({ children }: PropsWithChildren) {
   }, [])
 
   useEffect(() => {
-    if (status !== 'authenticated' || !appSettings?.isOnboardingCompleted || !appSettings.activeLanguagePair) {
+    if (status !== 'authenticated' || !appSettings?.isOnboardingCompleted || !activeLanguagePair) {
       setProgressSummary(null)
       return
     }
 
-    void refreshProgressSummary(appSettings.activeLanguagePair)
-  }, [appSettings?.activeLanguagePair, appSettings?.isOnboardingCompleted, refreshProgressSummary, status])
+    void refreshProgressSummary(activeLanguagePair)
+  }, [activeLanguagePair, appSettings?.isOnboardingCompleted, refreshProgressSummary, status])
 
   const value = useMemo(
     () => ({ progressSummary, refreshProgressSummary }),

@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Profile.Domain.Entities;
 using Profile.Persistence;
 using Shared.Domain.Constants;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
+using Shared.Domain;
 using Shared.OperationResults;
 using System.Text.Json;
 
@@ -84,13 +85,13 @@ public sealed class CompleteOnboardingHandler : IRequestHandler<CompleteOnboardi
             _dbContext.AppSettings.Add(settings);
         }
 
-        var domainEvent = new DefaultDeckCreationRequestedEvent(request.UserId, request.ActiveLanguagePair);
+        var onboardingCompletedEvent = new OnboardingCompletedIntegrationEvent(request.UserId, request.ActiveLanguagePair);
 
         var outboxMessage = new OutboxMessage
         {
             Id = Guid.NewGuid(),
-            Type = domainEvent.GetType().AssemblyQualifiedName!, // Обов'язково AssemblyQualifiedName
-            Content = JsonSerializer.Serialize(domainEvent),
+            Type = onboardingCompletedEvent.GetType().AssemblyQualifiedName!, // AssemblyQualifiedName
+            Content = JsonSerializer.Serialize(onboardingCompletedEvent),
             OccurredOnUtc = DateTime.UtcNow
         };
 
@@ -99,7 +100,7 @@ public sealed class CompleteOnboardingHandler : IRequestHandler<CompleteOnboardi
 
         try
         {
-            await _publisher.Publish(domainEvent, cancellationToken);
+            await _publisher.Publish(onboardingCompletedEvent, cancellationToken);
 
             outboxMessage.ProcessedOnUtc = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);

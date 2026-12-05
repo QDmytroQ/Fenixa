@@ -17,7 +17,7 @@
   </ItemGroup>
 	
   <ItemGroup>
-    <None Update="Features\**\*.html">
+    <None Update="Integration\**\*.html">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

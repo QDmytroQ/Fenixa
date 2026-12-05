@@ -55,6 +55,10 @@ namespace Content.Persistence.Migrations
                         .HasColumnType("nvarchar(120)")
                         .UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DeckId", "FrontText")
@@ -138,6 +142,34 @@ namespace Content.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("tags", "content");
+                });
+
+            modelBuilder.Entity("Shared.Domain.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OccurredOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ProcessedOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OutboxMessages", "content");
                 });
 
             modelBuilder.Entity("Content.Domain.Entities.Card", b =>

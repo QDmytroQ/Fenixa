@@ -28,6 +28,9 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Property(r => r.Expires)
             .IsRequired();
 
+        builder.Property(r => r.RevocationReason)
+            .HasMaxLength(32);
+
         builder.HasIndex(r => r.Token)
             .IsUnique();
     }

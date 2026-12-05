@@ -95,6 +95,13 @@ function isServerError(error: AxiosError) {
   return status !== undefined && status >= 500 && status <= 599
 }
 
+function isStructuredAuthError(error: AxiosError): boolean {
+  if (error.response?.status !== 401) return false
+  const data: unknown = error.response?.data
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+  return 'code' in data && typeof data.code === 'string' && data.code.trim().length > 0
+}
+
 http.interceptors.request.use((config: InternalAxiosRequestConfig) => config)
 
 http.interceptors.response.use(
@@ -114,7 +121,7 @@ http.interceptors.response.use(
     }
 
     const config = error.config
-    if (config.skipAuthRecovery) {
+    if (config.skipAuthRecovery || isStructuredAuthError(error)) {
       if (!config.skipGlobalErrorToast) showToast(getErrorMessage(error))
       return Promise.reject(error)
     }

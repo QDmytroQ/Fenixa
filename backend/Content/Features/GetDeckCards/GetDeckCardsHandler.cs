@@ -1,9 +1,24 @@
+using Content.Features.Shared;
 using Content.Persistence;
 using MediatR;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Shared.OperationResults;
 
 namespace Content.Features.GetDeckCards;
+
+public sealed class GetDeckCardsQueryValidator : AbstractValidator<GetDeckCardsQuery>
+{
+    public GetDeckCardsQueryValidator()
+    {
+        RuleFor(x => x.Page)
+            .GreaterThanOrEqualTo(1);
+
+        RuleFor(x => x.PageSize)
+            .InclusiveBetween(10, 50)
+            .WithMessage("PageSize must be between 10 and 50.");
+    }
+}
 
 public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Result<GetDeckCardsResponse>>
 {
@@ -14,32 +29,53 @@ public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Res
     }
     public async Task<Result<GetDeckCardsResponse>> Handle(GetDeckCardsQuery request, CancellationToken cancellationToken)
     {
-        var deckData = await _context.Decks.AsNoTracking()
-        .Where(d => d.Id == request.DeckId && d.UserId == request.UserId)
-        .Select(d => new
+        var deckQuery = _context.Decks
+                .AsNoTracking()
+                .Where(d => d.UserId == request.UserId);
+
+        if (request.DeckId.HasValue)
         {
-            d.Id,
-            d.Name,
-            Cards = d.Cards.Select(c => new CardDto(
+            deckQuery = deckQuery.Where(d => d.Id == request.DeckId.Value);
+        }
+        else
+        {
+            deckQuery = deckQuery.Where(d => d.IsMain == true);
+        }
+
+        var deck = await deckQuery
+            .Select(d => new { d.Id, d.Name })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (deck == null)
+        {
+            return Result<GetDeckCardsResponse>.Failure(Error.NotFound("Deck not found or access denied."));
+        }
+
+        var cards = await _context.Cards
+            .AsNoTracking()
+            .Where(c => c.DeckId == deck.Id)
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(c => new CardDto(
                 c.Id,
                 c.FrontText,
                 c.BackText,
                 c.ContextExample,
                 c.AudioUrl,
                 c.CardTags.Select(ct => ct.Tag.Name).ToList()
-            )).ToList()
-        })
-        .FirstOrDefaultAsync(cancellationToken);
+            ))
+            .ToListAsync(cancellationToken);
 
-        if (deckData == null)
-        {
-            return Result<GetDeckCardsResponse>.Failure(Error.NotFound("Deck not found or access denied."));
-        }
+
+        var totalCards = await _context.Cards.CountAsync(c => c.DeckId == request.DeckId, cancellationToken);
 
         var response = new GetDeckCardsResponse(
-            deckData.Id,
-            deckData.Name,
-            deckData.Cards
+            deck.Id,
+            deck.Name,
+            request.Page,
+            request.PageSize,
+            totalCards,
+            cards
         );
 
         return Result<GetDeckCardsResponse>.Success(response);

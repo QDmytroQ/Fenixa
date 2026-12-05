@@ -1,48 +1,30 @@
 using FluentValidation;
 using Identity.Domain.Entities;
+using Identity.Features.Common;
 using Identity.Infrastructure;
 using Identity.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Shared.Contracts;
 using Shared.Domain.Enums;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
 using Shared.OperationResults;
-using System.Text.RegularExpressions;
 
 namespace Identity.Features.RegisterUser;
 
 public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {
-    private const string AllowedPasswordCharacters = "!@#$%";
-    private static readonly string AllowedPasswordCharacterSet =
-        $"^[A-Za-z0-9{Regex.Escape(AllowedPasswordCharacters)}]+$";
-
     public RegisterUserCommandValidator()
     {
         RuleFor(x => x.Username).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(320);
-        RuleFor(x => x.Password)
-            .NotEmpty()
-            .MinimumLength(8)
-            .MaximumLength(24)
-            .Matches(AllowedPasswordCharacterSet)
-            .WithMessage($"Password may only contain letters, digits, and symbols {AllowedPasswordCharacters}.")
-            .Must(p => p.Any(char.IsUpper))
-            .WithMessage("Password must contain at least one uppercase letter.")
-            .Must(p => p.Any(char.IsLower))
-            .WithMessage("Password must contain at least one lowercase letter.")
-            .Must(p => p.Any(char.IsDigit))
-            .WithMessage("Password must contain at least one digit.")
-            .Must(p => p.Any(c => AllowedPasswordCharacters.Contains(c)))
-            .WithMessage($"Password must contain at least one symbol from {AllowedPasswordCharacters}.");
+        RuleFor(x => x.Password).ApplyPasswordPolicy();
     }
 }
 
 public sealed class RegisterUserHandler : IRequestHandler<RegisterUserCommand, Result<RegisterUserAuthResult>>
 {
     private readonly IdentityDbContext _dbContext;
-    private readonly IMediator _mediator;
+    private readonly IPublisher _publisher;
     private readonly IOtpService _otpService;
     private readonly IEmailVerificationTokenGenerator _emailVerificationTokenGenerator;
     private readonly IUserPasswordHasher _passwordHasher;
@@ -56,7 +38,7 @@ public sealed class RegisterUserHandler : IRequestHandler<RegisterUserCommand, R
         IUserPasswordHasher passwordHasher)
     {
         _dbContext = dbContext;
-        _mediator = mediator;
+        _publisher = mediator;
         _otpService = otpService;
         _emailVerificationTokenGenerator = emailVerificationTokenGenerator;
         _passwordHasher = passwordHasher;
@@ -98,15 +80,14 @@ public sealed class RegisterUserHandler : IRequestHandler<RegisterUserCommand, R
             OtpPurpose.EmailVerification,
             cancellationToken);
 
-        var command = new SendOtpCommand(
+        var userRegisteredEvent = new UserRegisteredIntegrationEvent(
             Email: user.Email,
             Username: user.Username,
             Code: otpGenerationResult.Code,
-            Purpose: OtpPurpose.EmailVerification,
             ExpiresAt: otpGenerationResult.ExpiresAt
         );
 
-        await _mediator.Send(command, cancellationToken);
+        await _publisher.Publish(userRegisteredEvent, cancellationToken);
 
         var token = _emailVerificationTokenGenerator.Generate(user.Id, otpGenerationResult.ExpiresAt);
 

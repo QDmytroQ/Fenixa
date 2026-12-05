@@ -6,6 +6,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Shared.Extensions;
+using Shared.Messaging.IntegrationEvents;
 using Shared.OperationResults;
 
 namespace Content.Features.UpdateCard;
@@ -15,6 +16,7 @@ public sealed class UpdateCardCommandValidator : BaseCardCommandValidator<Update
     public UpdateCardCommandValidator()
     {
         RuleFor(x => x.CardId).NotEmpty();
+        RuleFor(x => x.DeckId).NotEmpty();
 
         RuleFor(x => x.FrontText)
             .NotEmpty()
@@ -32,16 +34,17 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
 {
     private readonly ContentDbContext _context;
     private readonly ITagService _tagService;
+    private readonly IPublisher _publisher;
 
-    public UpdateCardHandler(ContentDbContext context, ITagService tagService)
+    public UpdateCardHandler(ContentDbContext context, ITagService tagService, IPublisher publisher)
     {
         _context = context;
         _tagService = tagService;
+        _publisher = publisher;
     }
 
     public async Task<Result> Handle(UpdateCardCommand request, CancellationToken cancellationToken)
     {
-
         var card = await _context.Cards
             .Include(c => c.CardTags)
             .FirstOrDefaultAsync(
@@ -53,29 +56,26 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
             return Result.Failure(Error.NotFound("Card was not found"));
         }
 
-        var normalizedFrontText = request.FrontText!.CleanSpaces();
+        var normalizedFrontText = request.FrontText?.CleanSpaces() ?? string.Empty;
 
         if (!string.Equals(card.FrontText, normalizedFrontText, StringComparison.OrdinalIgnoreCase))
         {
-            var isNameTaken = await _context.Cards.AsNoTracking()
+            var isNameTaken = await _context.Cards
                 .AnyAsync(c => c.FrontText == normalizedFrontText && c.DeckId == request.DeckId, cancellationToken);
 
             if (isNameTaken)
             {
-                return Result.Failure(Error.Conflict($"Card with Front Text: {normalizedFrontText} already exists in the deck"));
+                return Result.Failure(Error.Conflict($"Card with Front Text: '{normalizedFrontText}' already exists in the deck."));
             }
-
-            card.FrontText = normalizedFrontText;
         }
 
-        var detailsChanged = card.UpdateDetails(
+        var updateResult = card.UpdateDetails(
             normalizedFrontText,
             request.BackText,
             request.ContextExample,
             request.AudioUrl);
 
         var tagsChanged = false;
-
         if (request.TagNames is not null)
         {
             var tagsResult = await _tagService.PrepareTagsAsync(request.TagNames, cancellationToken);
@@ -87,7 +87,7 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
             tagsChanged = card.SyncTags(tagsResult.Value);
         }
 
-        if (!detailsChanged && !tagsChanged)
+        if (!updateResult.HasChanges && !tagsChanged)
         {
             return Result.Success();
         }
@@ -95,12 +95,17 @@ public sealed class UpdateCardHandler : IRequestHandler<UpdateCardCommand, Resul
         try
         {
             await _context.SaveChangesAsync(cancellationToken);
+
+            if (updateResult.LearningDataChanged)
+            {
+                await _publisher.Publish(new CardChangedLearningData(card.Id), cancellationToken);
+            }
+
+            return Result.Success();
         }
         catch (DbUpdateException ex) when (DbUpdateExceptionExtensions.IsUniqueConstraintViolation(ex))
         {
-            return Result.Success();
+            return Result.Failure(Error.Conflict("Failed to save changes due to a conflict. A card with this text might have just been created."));
         }
-
-        return Result.Success();
     }
 }

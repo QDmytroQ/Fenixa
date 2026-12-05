@@ -1,5 +1,6 @@
 using FluentValidation;
 using Identity.Domain;
+using Identity.Features.ChangePassword;
 using Identity.Features.LoginUser;
 using Identity.Features.LogOut;
 using Identity.Features.RefreshToken;
@@ -61,9 +62,6 @@ public static class IdentityModuleExtensions
         services.AddScoped<IUserInfoReader, Integration.UserInfoReader>();
 
         services.AddValidatorsFromAssembly(typeof(RegisterUserCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(LoginUserCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(VerifyEmailCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(TwoFactorAuthCommandValidator).Assembly);
 
         services.AddApiAuthentication(cryptoOptions);
 
@@ -82,6 +80,7 @@ public static class IdentityModuleExtensions
         group.MapLogoutUserEndpoint();
         group.MapVerifyEmailEndpoint();
         group.MapTwoFactorAuthEndpoint();
+        group.MapChangePasswordEndpoint();
 
         return app;
     }

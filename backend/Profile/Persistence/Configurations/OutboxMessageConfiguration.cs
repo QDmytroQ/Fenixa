@@ -1,9 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Profile.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Shared.Domain;
 
 namespace Profile.Persistence.Configurations
 {

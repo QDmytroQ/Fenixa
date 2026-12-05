@@ -1,10 +1,10 @@
 using MediatR;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
 using Study.Persistence;
 
 namespace Study.Integration;
 
-public sealed class CardsDeletedEventHandler : INotificationHandler<CardsDeletedEvent>
+/*public sealed class CardsDeletedEventHandler : INotificationHandler<CardsDeletedIntegrationEvent>
 {
     private readonly StudyDbContext _dbContext;
 
@@ -13,8 +13,8 @@ public sealed class CardsDeletedEventHandler : INotificationHandler<CardsDeleted
         _dbContext = dbContext;
     }
 
-    public Task Handle(CardsDeletedEvent notification, CancellationToken cancellationToken)
+    public Task Handle(CardsDeletedIntegrationEvent notification, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
-}
+}*/

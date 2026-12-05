@@ -132,8 +132,6 @@ namespace Study.Features.GetStudySession
             return finalSession;
         }
 
-
-
         private static FlashcardExerciseDto CreateFlashcard(CardProgress progress, CardContentDetails content, bool isFsrsTarget)
         {
             return new FlashcardExerciseDto
@@ -143,8 +141,9 @@ namespace Study.Features.GetStudySession
                 IsFsrsTarget = isFsrsTarget,
                 FrontText = content.FrontText,
                 BackText = content.BackText,
+                ContextExample = content.ContextExample,
                 AudioUrl = content.AudioUrl,
-                ContextExample = content.ContextExample
+                ImageUrl = content.ImageUrl
             };
         }
 
@@ -199,9 +198,11 @@ namespace Study.Features.GetStudySession
                 return new FillInTheBlankExerciseDto
                 {
                     CardIds = new List<Guid> { progress.CardId },
+                    Direction = progress.Direction,
                     IsFsrsTarget = false,
                     SentenceWithBlank = blankedSentence,
-                    WordToInsert = content.BackText
+                    WordToInsert = content.BackText,
+                    ImageUrl = content.ImageUrl,
                 };
             }
             else
@@ -209,9 +210,11 @@ namespace Study.Features.GetStudySession
                 return new WriteWordExerciseDto
                 {
                     CardIds = new List<Guid> { progress.CardId },
+                    Direction = progress.Direction,
                     IsFsrsTarget = false,
                     PromptText = content.FrontText,
-                    TargetWord = content.BackText
+                    TargetWord = content.BackText,
+                    ImageUrl = content.ImageUrl,
                 };
             }
         }

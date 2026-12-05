@@ -10,26 +10,29 @@ public class Card
     public string BackText { get; set; } = string.Empty;
     public string ContextExample { get; set; } = string.Empty;
     public string AudioUrl { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
 
     public Deck Deck { get; set; } = null!;
     public ICollection<CardTag> CardTags { get; set; } = new List<CardTag>();
 
-    public bool UpdateDetails(string? front, string? back, string? context, string? audioUrl)
+    public CardUpdateResult UpdateDetails(string? front, string? back, string? context, string? audioUrl)
     {
         var frontChanged = UpdateProperty(front, v => FrontText = v, FrontText);
         var backChanged = UpdateProperty(back, v => BackText = v, BackText);
         var contextChanged = UpdateProperty(context, v => ContextExample = v, ContextExample);
         var audioChanged = UpdateProperty(audioUrl, v => AudioUrl = v, AudioUrl);
 
-        return frontChanged || backChanged || contextChanged || audioChanged;
+        return new CardUpdateResult(
+            HasChanges: frontChanged || backChanged || contextChanged || audioChanged,
+            LearningDataChanged: frontChanged || backChanged 
+        );
     }
 
     public bool SyncTags(IReadOnlyList<Tag> newTags)
     {
         var currentTagIds = CardTags.Select(ct => ct.TagId).ToHashSet();
-        var newTagIds = newTags.Select(t => t.Id).ToHashSet();
 
-        if (currentTagIds.SetEquals(newTagIds))
+        if (currentTagIds.Count == newTags.Count && newTags.All(t => currentTagIds.Contains(t.Id)))
         {
             return false;
         }
@@ -60,3 +63,5 @@ public class Card
         return true;
     }
 }
+
+public record CardUpdateResult(bool HasChanges, bool LearningDataChanged);

@@ -45,7 +45,9 @@ public static class SessionRestoreEndpoint
             if (result.IsFailure)
             {
                 authCookieWriter.ClearAll();
-                return Results.Ok(new AuthStateResponse(AuthStates.Unauthenticated));
+                return Results.Json(
+                    new { result.Error.Code, result.Error.Message },
+                    statusCode: StatusCodes.Status401Unauthorized);
             }
 
             var auth = result.Value;

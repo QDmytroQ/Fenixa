@@ -1,5 +1,8 @@
-﻿namespace Study.Domain.Enums
+﻿using System.Text.Json.Serialization;
+
+namespace Study.Domain.Enums
 {
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum ReviewRating
     {
         Again = 1,

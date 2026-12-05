@@ -1,10 +1,10 @@
 using MediatR;
 using Profile.Persistence;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
 
 namespace Profile.Integration;
 
-public sealed class UserRegisteredEventHandler : INotificationHandler<UserRegisteredEvent>
+public sealed class UserRegisteredEventHandler : INotificationHandler<UserRegisteredIntegrationEvent>
 {
     private readonly ProfileDbContext _dbContext;
 
@@ -13,7 +13,7 @@ public sealed class UserRegisteredEventHandler : INotificationHandler<UserRegist
         _dbContext = dbContext;
     }
 
-    public Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
+    public Task Handle(UserRegisteredIntegrationEvent notification, CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }

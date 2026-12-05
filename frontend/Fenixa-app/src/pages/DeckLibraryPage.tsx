@@ -3,9 +3,9 @@ import type { Deck } from '../features/content/types'
 import { Button } from '../shared/ui/Button'
 
 const decks: Deck[] = [
-  { id: '1', title: 'Spanish essentials', cardCount: 42, updatedAt: 'today' },
-  { id: '2', title: 'Biology: cell structure', cardCount: 28, updatedAt: 'yesterday' },
-  { id: '3', title: 'Frontend patterns', cardCount: 19, updatedAt: 'Aug 1' },
+  { id: '1', name: 'Spanish essentials', activeLanguagePair: 'es_uk', isPublic: false, cardCount: 42 },
+  { id: '2', name: 'Biology: cell structure', activeLanguagePair: 'en_uk', isPublic: false, cardCount: 28 },
+  { id: '3', name: 'Frontend patterns', activeLanguagePair: 'en_uk', isPublic: false, cardCount: 19 },
 ]
 
 export function DeckLibraryPage() {

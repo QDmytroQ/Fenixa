@@ -1,12 +1,13 @@
 using MediatR;
 using Shared.Abstractions;
 using Study.Domain.Enums;
+using System.Text.Json.Serialization;
 
 namespace Study.Features.ReviewCard;
 
 public sealed record ReviewCardsRequest(List<CardReviewItem> Reviews);
 
-public sealed record CardReviewItem(Guid CardId, CardDirection Direction, ReviewRating Rating);
+public sealed record CardReviewItem(Guid CardId, CardDirection Direction,ReviewRating Rating);
 
 public static class ReviewCardsEndpointExtensions
 {

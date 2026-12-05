@@ -30,7 +30,8 @@ public sealed class CardContentReader : ICardContentReader
                 c.FrontText,
                 c.BackText,
                 c.ContextExample,
-                c.AudioUrl))
+                c.AudioUrl,
+                c.ImageUrl))
             .ToListAsync(cancellationToken);
     }
 }

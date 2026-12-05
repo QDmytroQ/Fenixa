@@ -9,9 +9,9 @@ using Profile.Features.GetAppSettings;
 using Profile.Features.GetUserSettings;
 using Profile.Features.LanguagePairs;
 using Profile.Features.UpdateSettings;
-using Profile.Infrastructure;
 using Profile.Persistence;
 using Shared.Api;
+using Shared.Infrastructure.Outbox;
 
 namespace Profile;
 
@@ -27,9 +27,9 @@ public static class ProfileModuleExtensions
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "profile")));
 
 
-        services.AddHostedService<ProcessOutboxMessagesJob>();
-        services.AddValidatorsFromAssembly(typeof(UpdateSettingsCommandValidator).Assembly);
 
+        services.AddValidatorsFromAssembly(typeof(UpdateSettingsCommandValidator).Assembly);
+        services.AddHostedService<OutboxWorker<ProfileDbContext>>();
         return services;
     }
 

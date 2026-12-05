@@ -10,13 +10,13 @@ using Content.Features.UpdateDeck;
 using Content.Infrastructure;
 using Content.Integration;
 using Content.Persistence;
-using Shared.Abstractions;
-using Shared.Api;
 using FluentValidation;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Abstractions;
+using Shared.Api;
+using Shared.Infrastructure.Outbox;
 
 namespace Content;
 
@@ -40,6 +40,7 @@ public static class ContentModuleExtensions
         services.AddValidatorsFromAssembly(typeof(DeleteCardCommandValidator).Assembly);
         services.AddScoped<ITagService, TagService>();
         services.AddScoped<ICardContentReader, CardContentReader>();
+        services.AddHostedService<OutboxWorker<ContentDbContext>>();
         return services;
     }
 

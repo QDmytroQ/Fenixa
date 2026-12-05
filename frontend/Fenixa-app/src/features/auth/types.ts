@@ -1,6 +1,17 @@
 export interface AuthCredentials { email: string; password: string }
 export interface RegisterCredentials extends AuthCredentials { username: string }
 
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
+  confirmNewPassword: string
+}
+
+export interface ApiErrorPayload {
+  code: string
+  message: string
+}
+
 export type AuthState =
   | 'loading'
   | 'unauthenticated'

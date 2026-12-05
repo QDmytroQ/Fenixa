@@ -3,14 +3,14 @@ import { languages, getLanguageLabel } from '../../../shared/constants/languages
 import { useAppSettings } from '../AppSettingsProvider'
 
 export function LanguagePairSelector() {
-  const { appSettings, languagePairs, setCurrentLanguagePair, createLanguagePair } = useAppSettings()
+  const { activeLanguagePair, languagePairs, setCurrentLanguagePair, createLanguagePair } = useAppSettings()
   const [isOpen, setIsOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [learningLanguage, setLearningLanguage] = useState('en')
   const [translationLanguage, setTranslationLanguage] = useState('uk')
   const [saving, setSaving] = useState(false)
 
-  const activePair = appSettings?.activeLanguagePair ?? ''
+  const activePair = activeLanguagePair ?? ''
   const activeLabel = activePair.split('_').map(getLanguageLabel).join(' → ')
 
   const selectPair = async (id: string) => {

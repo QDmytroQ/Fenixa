@@ -12,4 +12,5 @@ public sealed record CardContentDetails(
     string FrontText,
     string BackText,
     string ContextExample,
-    string AudioUrl);
+    string AudioUrl,
+    string ImageUrl);

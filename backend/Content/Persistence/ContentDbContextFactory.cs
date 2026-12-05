@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Content.Persistence;
 
-public sealed class ContentDbContextFactory : IDesignTimeDbContextFactory<ContentDbContext>
+/*public sealed class ContentDbContextFactory : IDesignTimeDbContextFactory<ContentDbContext>
 {
     public ContentDbContext CreateDbContext(string[] args)
     {
@@ -15,3 +15,4 @@ public sealed class ContentDbContextFactory : IDesignTimeDbContextFactory<Conten
         return new ContentDbContext(optionsBuilder.Options);
     }
 }
+*/

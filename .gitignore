@@ -123,3 +123,6 @@ secrets.json
 .env.local
 .env.development
 .env.*
+
+# Логи оркестратора
+.agents/logs/

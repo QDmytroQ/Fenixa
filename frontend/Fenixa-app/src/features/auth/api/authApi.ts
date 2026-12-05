@@ -1,5 +1,5 @@
 import { http } from '../../../shared/api/http'
-import type { AuthCredentials, AuthStateResponse, RegisterCredentials } from '../types'
+import type { AuthCredentials, AuthStateResponse, ChangePasswordRequest, RegisterCredentials } from '../types'
 
 const unauthenticatedRequest = { skipAuthRecovery: true }
 
@@ -9,6 +9,12 @@ export const authApi = {
   confirmEmail: (otpCode: string) => http.post<AuthStateResponse>('/identity/email-verifications', { otpCode }, unauthenticatedRequest),
   verifyTwoFactor: (otpCode: string) => http.post<AuthStateResponse>('/identity/two-factor-verifications', { otpCode }, unauthenticatedRequest),
   logout: () => http.delete<AuthStateResponse>('/identity/sessions/current', unauthenticatedRequest),
-  restore: () => http.post<AuthStateResponse>('/identity/sessions/current/restore', undefined, unauthenticatedRequest),
+  restore: () =>
+    http.post<AuthStateResponse>('/identity/sessions/current/restore', undefined, {
+      skipAuthRecovery: true,
+      skipGlobalErrorToast: true,
+    }),
   requestPasswordReset: (email: string) => http.post('/identity/email-verifications', { email }, unauthenticatedRequest),
+  changePassword: (data: ChangePasswordRequest) =>
+    http.put<AuthStateResponse>('/identity/users/me/password', data, { skipGlobalErrorToast: true }),
 }

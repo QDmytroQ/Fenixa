@@ -22,14 +22,12 @@ using Identity.Features.UpdateGeminiKey;
 using Identity.Features.VerifyEmail;
 using Identity.Infrastructure.Options;
 using Notifications;
-using Notifications.Features.SendOtp;
 using Notifications.Infrastructure;
 using Profile;
 using Profile.Features.CompleteOnboarding;
 using Profile.Features.GetUserSettings;
 using Profile.Features.UpdateSettings;
 using Shared.Abstractions;
-using Shared.Contracts;
 using Study;
 using Study.Features.CardProgressRegistration;
 using Study.Features.GetStudySession;
@@ -76,31 +74,15 @@ builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblies(
         typeof(RegisterUserCommand).Assembly,
-        typeof(TwoFactorAuthCommand).Assembly,
-        typeof(LoginUserCommand).Assembly, 
-        typeof(LogoutUserCommand).Assembly,
-        typeof(VerifyEmailCommand).Assembly,
-        typeof(RefreshTokenCommand).Assembly,
 
         typeof(AddCardCommand).Assembly,
-        typeof(CloneDeckCommand).Assembly,
-        typeof(CreateDeckCommand).Assembly,
-        typeof(DeleteCardCommand).Assembly,
-        typeof(DeleteDeckCommand).Assembly,
-        typeof(GetDeckCardsQuery).Assembly,
-        typeof(GetDecksQuery).Assembly,
-        typeof(UpdateCardCommand).Assembly,
-        typeof(UpdateDeckCommand).Assembly,
 
         typeof(RegisterCardsProgressCommand).Assembly,
-        typeof(ReviewCardsCommand).Assembly,
-        typeof(GetStudySessionQuery).Assembly,
 
         typeof(GetUserSettingsQuery).Assembly,
-        typeof(CompleteOnboardingCommand).Assembly,
 
-        typeof(SendOtpCommand).Assembly,
-        typeof(SendOtpHandler).Assembly);
+        typeof(TwoFactorChallengeInitiatedIntegrationEventHandler).Assembly
+    );
 
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });

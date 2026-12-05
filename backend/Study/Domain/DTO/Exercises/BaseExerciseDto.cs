@@ -11,6 +11,7 @@ namespace Study.Domain.DTO.Exercises;
 public abstract class BaseExerciseDto
 {
     public List<Guid> CardIds { get; set; } = new();
+    public CardDirection? Direction { get; set; } = null;
     public bool IsFsrsTarget { get; set; }
 }
 

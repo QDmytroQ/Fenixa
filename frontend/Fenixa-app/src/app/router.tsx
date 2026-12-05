@@ -12,6 +12,7 @@ import { TwoFactorPage } from '../pages/TwoFactorPage'
 import { ServerErrorPage } from '../pages/ServerErrorPage'
 import { StudySessionPage } from '../pages/StudySessionPage'
 import { AccountPage } from '../pages/AccountPage'
+import { CardFormPage} from '../pages/CardFormPage'
 
 export const router = createBrowserRouter([
   { path: '/login', Component: LoginPage },
@@ -29,6 +30,8 @@ export const router = createBrowserRouter([
       { path: 'decks', Component: DeckLibraryPage },
       { path: 'study', Component: StudySessionPage },
       { path: 'account', Component: AccountPage },
+      { path: 'cards/new', Component: CardFormPage },
+      { path: 'cards/edit/:cardId', Component: CardFormPage },
     ],
   },
   { path: '*', Component: NotFoundPage },

@@ -1,10 +1,11 @@
 using Profile.Domain.Entities;
 using Profile.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain;
 
 namespace Profile.Persistence;
 
-public sealed class ProfileDbContext : DbContext
+public sealed class ProfileDbContext : DbContext, IOutboxDbContext
 {
     public ProfileDbContext(DbContextOptions<ProfileDbContext> options) : base(options)
     {

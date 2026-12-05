@@ -1,4 +1,5 @@
-﻿using Identity.Features.RefreshToken;
+﻿using Identity.Domain.Constants;
+using Identity.Features.RefreshToken;
 using Identity.Infrastructure;
 using Identity.Persistence;
 using MediatR;
@@ -37,8 +38,7 @@ namespace Identity.Features.LogOut
 
             if (currentToken != null && currentToken.IsValid)
             {
-                currentToken.IsValid = false;
-                currentToken.RevokedAt = DateTimeOffset.UtcNow;
+                currentToken.Revoke(DateTimeOffset.UtcNow, RefreshTokenRevocationReasons.LoggedOut);
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
        

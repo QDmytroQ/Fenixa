@@ -1,13 +1,10 @@
 using FluentValidation;
-using FSRS.Core;
-using FSRS.Core.Constants;
 using FSRS.Core.Enums;
 using FSRS.Core.Interfaces;
 using FSRS.Core.Models;
-using FSRS.Core.Services;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Study.Domain.Entities;
+using Microsoft.Extensions.Logging;
 using Study.Domain.Enums;
 using Study.Persistence;
 
@@ -27,12 +24,14 @@ public sealed class ReviewCardsHandler : IRequestHandler<ReviewCardsCommand, Rev
     private readonly StudyDbContext _context;
     private readonly TimeProvider _timeProvider;
     private readonly IScheduler _scheduler;
+    private readonly ILogger<ReviewCardsHandler> _logger;
 
-    public ReviewCardsHandler(StudyDbContext context, TimeProvider timeProvider, IScheduler scheduler)
+    public ReviewCardsHandler(StudyDbContext context, TimeProvider timeProvider, IScheduler scheduler, ILogger<ReviewCardsHandler> logger)
     {
         _context = context;
         _timeProvider = timeProvider;
         _scheduler = scheduler;
+        _logger = logger;
     }
 
     public async Task<ReviewCardsResponse> Handle(ReviewCardsCommand request, CancellationToken cancellationToken)
@@ -41,31 +40,37 @@ public sealed class ReviewCardsHandler : IRequestHandler<ReviewCardsCommand, Rev
 
         var cardIds = request.Reviews.Select(r => r.CardId).ToList();
 
-
         var existingProgresses = await _context.CardProgress
             .Where(cp => cp.UserId == request.UserId && cardIds.Contains(cp.CardId))
-            .ToDictionaryAsync(cp => new { cp.CardId, cp.Direction }, cancellationToken);
+            .ToDictionaryAsync(cp => (cp.CardId, cp.Direction), cancellationToken);
 
-        var responseItems = new List<CardReviewResultItem>();
+        var responseItems = new List<CardReviewResultItem>(request.Reviews.Count);
 
         foreach (var reviewItem in request.Reviews)
         {
-            var key = new { reviewItem.CardId, reviewItem.Direction };
+            var key = (reviewItem.CardId, reviewItem.Direction);
 
             if (!existingProgresses.TryGetValue(key, out var progressEntity))
             {
+                _logger.LogWarning(
+                    "Спроба оновити неіснуючий прогрес. UserId: {UserId}, CardId: {CardId}, Direction: {Direction}",
+                    request.UserId, reviewItem.CardId, reviewItem.Direction);
                 continue;
             }
+
+            var fsrsState = progressEntity.Status == CardStatus.New
+                ? State.Learning
+                : (State)progressEntity.Status;
 
             var fsrsCard = new Card
             {
                 CardId = progressEntity.CardId,
-                State = (State)progressEntity.Status,
+                State = fsrsState,
                 Due = progressEntity.NextReviewDate.DateTime,
                 Stability = progressEntity.Stability,
                 Difficulty = progressEntity.Difficulty,
                 Step = progressEntity.Step,
-                LastReview = progressEntity.LastReviewedAt == null ? progressEntity!.LastReviewedAt!.Value.DateTime : DateTime.Now
+                LastReview = progressEntity.LastReviewedAt?.DateTime ?? now
             };
 
             var fsrsRating = (Rating)reviewItem.Rating;

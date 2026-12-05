@@ -3,11 +3,11 @@ using Content.Domain.Entities;
 using Content.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
 
 namespace Content.Integration;
 
-public sealed class DefaultDeckCreationRequestedEventHandler : INotificationHandler<DefaultDeckCreationRequestedEvent>
+public sealed class DefaultDeckCreationRequestedEventHandler : INotificationHandler<OnboardingCompletedIntegrationEvent>
 {
     private readonly ContentDbContext _context;
 
@@ -16,7 +16,7 @@ public sealed class DefaultDeckCreationRequestedEventHandler : INotificationHand
         _context = context;
     }
 
-    public async Task Handle(DefaultDeckCreationRequestedEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(OnboardingCompletedIntegrationEvent notification, CancellationToken cancellationToken)
     {
         const string normalizedName = "!DefaultDeck";
 

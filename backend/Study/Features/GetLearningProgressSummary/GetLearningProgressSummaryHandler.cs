@@ -22,27 +22,33 @@ public sealed class GetLearningProgressSummaryHandler
         CancellationToken cancellationToken)
     {
         var now = _timeProvider.GetUtcNow();
-        var twoMonthsFromNow = now.AddMonths(2);
 
-        var progresses = _studyContext.CardProgress
-            .Where(x => x.UserId == request.UserId && x.ActiveLanguagePair == request.ActiveLanguagePair);
+        // Групуємо всі записи прогресу за ID картки безпосередньо в базі даних
+        var cardStates = await _studyContext.CardProgress
+            .Where(x => x.UserId == request.UserId && x.ActiveLanguagePair == request.ActiveLanguagePair)
+            .GroupBy(x => x.CardId)
+            .Select(g => new
+            {
+                // 1. Картка потребує повторення, якщо ХОЧА Б ОДНА її сторона має час <= now
+                NeedsRepeat = g.Any(x => x.NextReviewDate <= now),
 
-        var toRepeatToday = await progresses
-            .CountAsync(x => x.NextReviewDate <= now, cancellationToken);
+                // 2. Картка в процесі, якщо хоча б одна сторона НЕ є Review (New, Learning, Relearning)
+                HasUnmasteredSides = g.Any(x => x.Status != CardStatus.Review),
 
-        var inLearning = await progresses
-            .CountAsync(
-                x => (x.Status == CardStatus.Learning || x.Status == CardStatus.Relearning)
-                     && x.NextReviewDate > now
-                     && x.NextReviewDate < twoMonthsFromNow,
-                cancellationToken);
+                // 3. Картка вивчена, якщо ОБИДВІ сторони мають статус Review (і не потребують повторення)
+                IsFullyMastered = g.All(x => x.Status == CardStatus.Review)
+            })
+            .ToListAsync(cancellationToken);
 
-        var wellMastered = await progresses
-            .CountAsync(
-                x => (x.Status == CardStatus.Review && x.NextReviewDate > now)
-                     || ((x.Status == CardStatus.Learning || x.Status == CardStatus.Relearning)
-                         && x.NextReviewDate >= twoMonthsFromNow),
-                cancellationToken);
+        // Тепер підраховуємо фінальну статистику в пам'яті (без дублікатів)
+        // Пріоритет 1: Якщо треба повторити сьогодні
+        var toRepeatToday = cardStates.Count(x => x.NeedsRepeat);
+
+        // Пріоритет 2: Час не настав, але картка ще не повністю вивчена
+        var inLearning = cardStates.Count(x => !x.NeedsRepeat && x.HasUnmasteredSides);
+
+        // Пріоритет 3: Час не настав і обидві сторони ідеально вивчені
+        var wellMastered = cardStates.Count(x => !x.NeedsRepeat && x.IsFullyMastered);
 
         return new GetLearningProgressSummaryResponse(toRepeatToday, inLearning, wellMastered);
     }

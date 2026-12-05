@@ -1,9 +1,9 @@
 ﻿using MediatR;
-using Shared.IntegrationEvents;
+using Shared.Messaging.IntegrationEvents;
 
 namespace Study.Features.CardProgressRegistration;
 
-public class CardsAddedEventHandler : INotificationHandler<CardsAddedEvent>
+public class CardsAddedEventHandler : INotificationHandler<CardsAddedIntegrationEvent>
 {
     private readonly ISender _sender;
 
@@ -12,7 +12,7 @@ public class CardsAddedEventHandler : INotificationHandler<CardsAddedEvent>
         _sender = sender;
     }
 
-    public async Task Handle(CardsAddedEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(CardsAddedIntegrationEvent notification, CancellationToken cancellationToken)
     {
         var cardInfos = notification.Cards
             .Select(c => new CardRegistrationInfo(c.CardId, c.ActiveLanguagePair))

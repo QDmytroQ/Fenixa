@@ -7,6 +7,7 @@ const storageKey = 'fenixa.app-settings'
 interface AppSettingsContextValue {
   appSettings: AppSettings | null
   languagePairs: LanguagePair[]
+  activeLanguagePair: string | null
   loadAppSettings: () => Promise<AppSettings>
   completeOnboarding: (data: CompleteOnboardingRequest) => Promise<void>
   setCurrentLanguagePair: (languagePairId: string) => Promise<void>
@@ -15,6 +16,10 @@ interface AppSettingsContextValue {
 }
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null)
+
+function getLanguagePairValue(pair: LanguagePair | undefined) {
+  return pair ? `${pair.learningLanguage}_${pair.translationLanguage}` : null
+}
 
 function readCachedAppSettings() {
   try {
@@ -59,7 +64,10 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     setLanguagePairs(response.items)
     setAppSettings((current) => {
       if (!current) return current
-      const next = { ...current, activeLanguagePair: response.activeLanguagePair }
+      const next = {
+        ...current,
+        activeLanguagePair: response.activeLanguagePair || getLanguagePairValue(response.items[0]) || '',
+      }
       localStorage.setItem(storageKey, JSON.stringify(next))
       return next
     })
@@ -101,9 +109,15 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     return () => media.removeEventListener('change', updateTheme)
   }, [appSettings?.theme])
 
+  // AppSettings is authoritative; the first owned pair only repairs data created before an active pair was stored.
+  const activeLanguagePair = useMemo(
+    () => appSettings?.activeLanguagePair || getLanguagePairValue(languagePairs[0]),
+    [appSettings?.activeLanguagePair, languagePairs],
+  )
+
   const value = useMemo(
-    () => ({ appSettings, languagePairs, loadAppSettings, completeOnboarding, setCurrentLanguagePair, createLanguagePair, clearAppSettings }),
-    [appSettings, clearAppSettings, completeOnboarding, createLanguagePair, languagePairs, loadAppSettings, setCurrentLanguagePair],
+    () => ({ appSettings, languagePairs, activeLanguagePair, loadAppSettings, completeOnboarding, setCurrentLanguagePair, createLanguagePair, clearAppSettings }),
+    [activeLanguagePair, appSettings, clearAppSettings, completeOnboarding, createLanguagePair, languagePairs, loadAppSettings, setCurrentLanguagePair],
   )
 
   return <AppSettingsContext.Provider value={value}>{children}</AppSettingsContext.Provider>

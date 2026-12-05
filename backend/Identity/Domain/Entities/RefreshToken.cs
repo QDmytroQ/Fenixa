@@ -9,5 +9,17 @@ public class RefreshToken
     public DateTimeOffset Created { get; init; }
     public DateTimeOffset Expires { get; init; }
     public DateTimeOffset? RevokedAt { get; set; }
+    public string? RevocationReason { get; set; }
     public User User { get; set; } = null!;
+
+    /// <summary>
+    /// Marks this refresh token as revoked at the given timestamp for the specified reason.
+    /// </summary>
+    public void Revoke(DateTimeOffset revokedAt, string reason)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        IsValid = false;
+        RevokedAt = revokedAt;
+        RevocationReason = reason;
+    }
 }

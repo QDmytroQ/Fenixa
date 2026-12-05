@@ -1,10 +1,9 @@
 using MediatR;
-using Shared.IntegrationEvents;
 using Study.Persistence;
 
 namespace Study.Integration;
 
-public sealed class DeckClonedEventHandler : INotificationHandler<DeckClonedEvent>
+/*public sealed class DeckClonedEventHandler : INotificationHandler<DeckClonedEventHandler>
 {
     private readonly StudyDbContext _dbContext;
 
@@ -17,4 +16,4 @@ public sealed class DeckClonedEventHandler : INotificationHandler<DeckClonedEven
     {
         throw new NotImplementedException();
     }
-}
+}*/

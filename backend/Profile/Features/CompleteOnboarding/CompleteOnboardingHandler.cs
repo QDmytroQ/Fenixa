@@ -1,13 +1,14 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Profile.Domain.Entities;
 using Profile.Persistence;
 using Shared.Domain.Constants;
+using Shared.Infrastructure.Outbox;
 using Shared.Messaging.IntegrationEvents;
 using Shared.Domain;
 using Shared.OperationResults;
-using System.Text.Json;
 
 namespace Profile.Features.CompleteOnboarding;
 
@@ -32,11 +33,16 @@ public sealed class CompleteOnboardingHandler : IRequestHandler<CompleteOnboardi
 {
     private readonly ProfileDbContext _dbContext;
     private readonly IPublisher _publisher;
+    private readonly ILogger<CompleteOnboardingHandler> _logger;
 
-    public CompleteOnboardingHandler(ProfileDbContext dbContext, IPublisher publisher)
+    public CompleteOnboardingHandler(
+        ProfileDbContext dbContext,
+        IPublisher publisher,
+        ILogger<CompleteOnboardingHandler> logger)
     {
         _dbContext = dbContext;
         _publisher = publisher;
+        _logger = logger;
     }
 
     public async Task<Result> Handle(CompleteOnboardingCommand request, CancellationToken cancellationToken)
@@ -87,28 +93,16 @@ public sealed class CompleteOnboardingHandler : IRequestHandler<CompleteOnboardi
 
         var onboardingCompletedEvent = new OnboardingCompletedIntegrationEvent(request.UserId, request.ActiveLanguagePair);
 
-        var outboxMessage = new OutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            Type = onboardingCompletedEvent.GetType().AssemblyQualifiedName!, // AssemblyQualifiedName
-            Content = JsonSerializer.Serialize(onboardingCompletedEvent),
-            OccurredOnUtc = DateTime.UtcNow
-        };
-
+        var outboxMessage = OutboxMessage.Create(onboardingCompletedEvent);
         _dbContext.OutboxMessages.Add(outboxMessage);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        try
-        {
-            await _publisher.Publish(onboardingCompletedEvent, cancellationToken);
-
-            outboxMessage.ProcessedOnUtc = DateTime.UtcNow;
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (Exception)
-        {
-
-        }
+        await _dbContext.TryDispatchImmediatelyAsync(
+            outboxMessage,
+            onboardingCompletedEvent,
+            _publisher,
+            _logger,
+            cancellationToken);
 
         return Result.Success();
     }

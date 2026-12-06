@@ -92,7 +92,7 @@ namespace Profile.Persistence.Migrations
                     b.ToTable("language_pairs", "profile");
                 });
 
-            modelBuilder.Entity("Profile.Domain.Entities.OutboxMessage", b =>
+            modelBuilder.Entity("Shared.Domain.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -106,11 +106,22 @@ namespace Profile.Persistence.Migrations
                         .HasMaxLength(1500)
                         .HasColumnType("nvarchar(1500)");
 
+                    b.Property<DateTime?>("FailedOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NextRetryAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("OccurredOnUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ProcessedOnUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("RetryCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -119,8 +130,8 @@ namespace Profile.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProcessedOnUtc")
-                        .HasFilter("\"ProcessedOnUtc\" IS NULL");
+                    b.HasIndex("NextRetryAtUtc", "OccurredOnUtc")
+                        .HasFilter("[ProcessedOnUtc] IS NULL AND [FailedOnUtc] IS NULL");
 
                     b.ToTable("OutboxMessages", "profile");
                 });

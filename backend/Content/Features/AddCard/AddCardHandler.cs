@@ -5,11 +5,12 @@ using Content.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Shared.Domain;
 using Shared.Extensions;
+using Shared.Infrastructure.Outbox;
 using Shared.Messaging.IntegrationEvents;
 using Shared.OperationResults;
-using System.Text.Json;
 
 namespace Content.Features.AddCard;
 
@@ -32,12 +33,18 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
     private readonly ContentDbContext _context;
     private readonly ITagService _tagService;
     private readonly IPublisher _publisher;
+    private readonly ILogger<AddCardHandler> _logger;
 
-    public AddCardHandler(ContentDbContext context, ITagService tagService, IPublisher publisher)
+    public AddCardHandler(
+        ContentDbContext context,
+        ITagService tagService,
+        IPublisher publisher,
+        ILogger<AddCardHandler> logger)
     {
         _context = context;
         _tagService = tagService;
         _publisher = publisher;
+        _logger = logger;
     }
 
     public async Task<Result<AddCardResult>> Handle(AddCardCommand request, CancellationToken cancellationToken)
@@ -86,14 +93,7 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
             Cards: new List<CardAddedInfo> { cardAddedItem }
         );
 
-        var outboxMessage = new OutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            Type = integrationEvent.GetType().AssemblyQualifiedName!,
-            Content = JsonSerializer.Serialize(integrationEvent),
-            OccurredOnUtc = DateTime.UtcNow
-        };
-
+        var outboxMessage = OutboxMessage.Create(integrationEvent);
         _context.OutboxMessages.Add(outboxMessage);
 
         try
@@ -110,18 +110,12 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
             return Result<AddCardResult>.Success(new AddCardResult(existingCardId));
         }
 
-        // Immediate Dispatch
-        try
-        {
-            await _publisher.Publish(integrationEvent, cancellationToken);
-
-            outboxMessage.ProcessedOnUtc = DateTime.UtcNow;
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-        catch (Exception)
-        {
-
-        }
+        await _context.TryDispatchImmediatelyAsync(
+            outboxMessage,
+            integrationEvent,
+            _publisher,
+            _logger,
+            cancellationToken);
 
         return Result<AddCardResult>.Success(new AddCardResult(card.Id));
     }

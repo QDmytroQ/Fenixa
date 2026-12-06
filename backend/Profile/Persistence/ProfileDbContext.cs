@@ -1,7 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Profile.Domain.Entities;
 using Profile.Persistence.Configurations;
-using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Persistence.Configurations;
 
 namespace Profile.Persistence;
 

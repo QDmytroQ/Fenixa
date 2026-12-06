@@ -32,12 +32,6 @@ public static class ContentModuleExtensions
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "content")));
 
         services.AddValidatorsFromAssembly(typeof(CreateDeckCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(UpdateDeckCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(CloneDeckCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(DeleteDeckCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(AddCardCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(UpdateCardCommandValidator).Assembly);
-        services.AddValidatorsFromAssembly(typeof(DeleteCardCommandValidator).Assembly);
         services.AddScoped<ITagService, TagService>();
         services.AddScoped<ICardContentReader, CardContentReader>();
         services.AddHostedService<OutboxWorker<ContentDbContext>>();

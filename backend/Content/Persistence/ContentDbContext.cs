@@ -2,6 +2,7 @@ using Content.Domain.Entities;
 using Content.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Persistence.Configurations;
 
 namespace Content.Persistence;
 
@@ -15,7 +16,7 @@ public sealed class ContentDbContext : DbContext, IOutboxDbContext
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<CardTag> CardTags => Set<CardTag>();
-    public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,5 +25,6 @@ public sealed class ContentDbContext : DbContext, IOutboxDbContext
         modelBuilder.ApplyConfiguration(new CardConfiguration());
         modelBuilder.ApplyConfiguration(new TagConfiguration());
         modelBuilder.ApplyConfiguration(new CardTagConfiguration());
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
     }
 }

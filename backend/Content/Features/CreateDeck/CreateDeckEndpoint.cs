@@ -30,10 +30,8 @@ public static class CreateDeckEndpoint
 
             var response = await mediator.Send(command, cancellationToken);
 
-            return response.ToHttpResult(card =>
-            {
-                return Results.Created($"{ApiRoutes.ContentBase}/decks/{card.DeckId}", card.DeckId);
-            });
+            return response.ToHttpResult(val =>
+                Results.Created($"{ApiRoutes.ContentBase}/decks/{val.DeckId}", val));
         }).RequireAuthorization();
 
         return group;

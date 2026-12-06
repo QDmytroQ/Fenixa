@@ -13,14 +13,34 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
     {
         RuleFor(x => x.UserId).NotEmpty();
 
+        When(x => x.Theme is not null, () =>
+        {
+            RuleFor(x => x.Theme!)
+                .Must(t => t is "system" or "light" or "dark")
+                .WithMessage("Theme must be 'system', 'light', or 'dark'.");
+        });
+
         When(x => x.ActiveLanguagePair is not null, () =>
         {
             RuleFor(x => x.ActiveLanguagePair!)
                 .NotEmpty()
                 .MaximumLength(LanguagePairConstants.MaxLength)
                 .Matches(LanguagePairConstants.FormatPattern)
-                .WithMessage("Active language pair must be in the format 'uk_en'.");
+                .WithMessage("Active language pair must be in the format 'uk_en'.")
+                .Must(HaveDistinctLanguages)
+                .WithMessage("Learning and translation languages must be different.");
         });
+    }
+
+    private static bool HaveDistinctLanguages(string? pair)
+    {
+        if (string.IsNullOrWhiteSpace(pair))
+        {
+            return true;
+        }
+
+        var parts = pair.Split('_');
+        return parts.Length != 2 || !string.Equals(parts[0], parts[1], StringComparison.OrdinalIgnoreCase);
     }
 }
 

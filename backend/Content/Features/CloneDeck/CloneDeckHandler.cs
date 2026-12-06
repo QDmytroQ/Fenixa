@@ -4,6 +4,7 @@ using Content.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Shared.Extensions;
 using Shared.OperationResults;
 
 namespace Content.Features.CloneDeck;
@@ -14,16 +15,28 @@ public sealed class CloneDeckCommandValidator : AbstractValidator<CloneDeckComma
     {
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.SourceDeckId).NotEmpty();
+
+        When(x => !string.IsNullOrWhiteSpace(x.NewDeckName), () =>
+        {
+            RuleFor(x => x.NewDeckName!)
+                .MaximumLength(DeckConstants.DeckNameMaxLength)
+                .Matches(DeckConstants.DeckNamePattern)
+                .WithMessage("Deck name contains invalid characters.")
+                .Must(n => !string.Equals(n.CleanSpaces(), DeckConstants.MainDeckName, StringComparison.OrdinalIgnoreCase))
+                .WithMessage($"Deck name '{DeckConstants.MainDeckName}' is reserved.");
+        });
     }
 }
 
 public sealed class CloneDeckHandler : IRequestHandler<CloneDeckCommand, Result<ClonePublicDeckResponse>>
 {
     private readonly ContentDbContext _context;
+
     public CloneDeckHandler(ContentDbContext context)
     {
         _context = context;
     }
+
     public async Task<Result<ClonePublicDeckResponse>> Handle(CloneDeckCommand request, CancellationToken cancellationToken)
     {
         var userDecksCount = await _context.Decks
@@ -44,17 +57,25 @@ public sealed class CloneDeckHandler : IRequestHandler<CloneDeckCommand, Result<
             return Result<ClonePublicDeckResponse>.Failure(Error.NotFound("Deck not found"));
         }
 
+        if (sourceDeck.IsMain)
+        {
+            return Result<ClonePublicDeckResponse>.Failure(Error.Forbidden("Main deck cannot be cloned."));
+        }
+
         if (!sourceDeck.IsPublic && sourceDeck.UserId != request.UserId)
         {
             return Result<ClonePublicDeckResponse>.Failure(Error.Forbidden("You do not have permission to clone this deck"));
         }
 
-        string targetDeckName = string.IsNullOrWhiteSpace(request.NewDeckName)
+        var targetDeckName = (string.IsNullOrWhiteSpace(request.NewDeckName)
             ? $"{sourceDeck.Name} (Copy)"
-            : request.NewDeckName;
+            : request.NewDeckName).CleanSpaces();
 
-        bool isNameTaken = await _context.Decks
-            .AnyAsync(d => d.UserId == request.UserId && d.Name == targetDeckName, cancellationToken);
+        var isNameTaken = await _context.Decks.AnyAsync(
+            d => d.UserId == request.UserId
+                && d.ActiveLanguagePair == sourceDeck.ActiveLanguagePair
+                && d.Name == targetDeckName,
+            cancellationToken);
 
         if (isNameTaken)
         {
@@ -86,7 +107,7 @@ public sealed class CloneDeckHandler : IRequestHandler<CloneDeckCommand, Result<
                 BackText = sourceCard.BackText,
                 ContextExample = sourceCard.ContextExample,
                 AudioUrl = sourceCard.AudioUrl,
-
+                ImageUrl = sourceCard.ImageUrl,
                 CardTags = sourceCard.CardTags.Select(ct => new CardTag
                 {
                     CardId = newCardId,

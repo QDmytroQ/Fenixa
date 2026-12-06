@@ -34,6 +34,9 @@ public sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(d => d.UserId);
-        builder.HasIndex(d => new { d.UserId, d.Name }).IsUnique();
+        builder.HasIndex(d => new { d.UserId, d.ActiveLanguagePair, d.Name }).IsUnique();
+        builder.HasIndex(d => new { d.UserId, d.ActiveLanguagePair })
+            .IsUnique()
+            .HasFilter("[IsMain] = 1");
     }
 }

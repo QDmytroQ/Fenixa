@@ -15,6 +15,7 @@ public sealed record DeckSummaryDto(
     Guid Id,
     string Name,
     string ActiveLanguagePair,
+    bool IsMain,
     bool IsPublic,
     int CardCount);
 

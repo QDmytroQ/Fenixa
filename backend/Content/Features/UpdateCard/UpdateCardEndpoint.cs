@@ -9,7 +9,9 @@ public sealed record UpdateCardRequest(
     string? BackText,
     string? ContextExample,
     string? AudioUrl,
-    IReadOnlyList<string>? TagNames);
+    IReadOnlyList<string>? TagNames,
+    bool ResetProgress = false,
+    string? ImageUrl = null);
 
 public static class UpdateCardEndpoint
 {
@@ -36,7 +38,9 @@ public static class UpdateCardEndpoint
                 request.BackText,
                 request.ContextExample,
                 request.AudioUrl,
-                request.TagNames);
+                request.TagNames,
+                request.ResetProgress,
+                request.ImageUrl);
 
             var result = await mediator.Send(command, cancellationToken);
             return result.ToHttpResult(() => Results.NoContent());

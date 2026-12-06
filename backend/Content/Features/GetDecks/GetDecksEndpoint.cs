@@ -9,14 +9,15 @@ public static class GetDecksEndpoint
     public static RouteGroupBuilder MapGetDecksEndpoint(this RouteGroupBuilder group)
     {
         group.MapGet("/decks", async (
-            string? visibility,
-            string? searchTerm,
-            string? category,
-            int page,
-            int pageSize,
+            HttpContext httpContext,
             IMediator mediator,
             ICurrentUserContext currentUser,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            string? visibility = null,
+            string? searchTerm = null,
+            string? category = null,
+            int page = 1,
+            int pageSize = 20) =>
         {
             if (!IsValidVisibility(visibility))
             {
@@ -24,12 +25,16 @@ public static class GetDecksEndpoint
             }
 
             var isPublicRequest = string.Equals(visibility, "public", StringComparison.OrdinalIgnoreCase);
-            Guid? userId = isPublicRequest ? null : currentUser.UserId;
 
-            if (!isPublicRequest && currentUser.UserId == Guid.Empty)
+            if (!isPublicRequest
+                && (httpContext.User.Identity?.IsAuthenticated != true
+                    || !httpContext.User.HasClaim("tokenType", "access")
+                    || currentUser.UserId == Guid.Empty))
             {
                 return Results.Unauthorized();
             }
+
+            Guid? userId = isPublicRequest ? null : currentUser.UserId;
 
             var query = new GetDecksQuery(
                 userId,

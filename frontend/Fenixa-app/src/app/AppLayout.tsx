@@ -14,7 +14,7 @@ const navigation = [
 
 export function AppLayout() {
   const { status, signOut } = useAuth()
-  const { appSettings } = useAppSettings()
+  const { appSettings, updateTheme } = useAppSettings()
   const location = useLocation()
 
   if (status === 'loading') return <SplashScreen />
@@ -40,7 +40,7 @@ export function AppLayout() {
     <div className="lg:h-screen lg:overflow-y-auto lg:pl-64">
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-[#101724]/90 sm:px-6 lg:px-8">
         {isDashboard ? <div className="absolute left-1/2 -translate-x-1/2"><LanguagePairSelector /></div> : <h1 className="text-lg font-bold">{pageTitle(location.pathname)}</h1>}
-        <ThemeToggle />
+        <ThemeToggle theme={appSettings.theme} onChange={(theme) => void updateTheme(theme)} />
       </header>
       <main className={`mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 ${isDashboard ? 'flex h-[calc(100dvh-8.5rem)] pb-4 pt-4 lg:h-[calc(100vh-4rem)] lg:py-6' : 'pb-24 pt-6 sm:pt-8'}`}><Outlet /></main>
     </div>

@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { AuthRequestQueue } from './authRequestQueue'
 import { showToast } from '../ui/toastStore'
+import { extractApiErrorMessage } from '../utils/apiError'
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -68,26 +69,7 @@ function logApiError(error: AxiosError) {
 }
 
 function getErrorMessage(error: AxiosError) {
-  const data: unknown = error.response?.data
-
-  if (typeof data === 'string' && data.trim()) return data
-  if (data && typeof data === 'object') {
-    const payload = data as Record<string, unknown>
-    if (typeof payload.message === 'string' && payload.message.trim()) return payload.message
-    if (typeof payload.detail === 'string' && payload.detail.trim()) return payload.detail
-    if (typeof payload.title === 'string' && payload.title.trim()) return payload.title
-  }
-
-  switch (error.response?.status) {
-    case 400: return 'Некоректний запит. Перевірте введені дані.'
-    case 401: return 'Не вдалося авторизуватися. Перевірте введені дані.'
-    case 403: return 'У вас немає доступу до цієї дії.'
-    case 404: return 'Запитуваний ресурс не знайдено.'
-    case 409: return 'Не вдалося виконати дію через конфлікт даних.'
-    case 422: return 'Перевірте правильність введених даних.'
-    case 429: return 'Забагато запитів. Спробуйте трохи пізніше.'
-    default: return error.response ? 'Не вдалося виконати запит. Спробуйте ще раз.' : 'Не вдалося з’єднатися із сервером. Перевірте інтернет-з’єднання.'
-  }
+  return extractApiErrorMessage(error)
 }
 
 function isServerError(error: AxiosError) {

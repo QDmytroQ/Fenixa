@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Content.Features.Shared;
 
-namespace Content.Features.Shared
+public interface ICardCommand
 {
-    public interface ICardCommand
-    {
-        Guid UserId { get; }
-        Guid DeckId { get; }
-        string? ContextExample { get; }
-        IReadOnlyList<string>? TagNames { get; }
-    }
+    Guid UserId { get; }
+    Guid DeckId { get; }
+    string? ContextExample { get; }
+    string? ImageUrl { get; }
+    IReadOnlyList<string>? TagNames { get; }
 }

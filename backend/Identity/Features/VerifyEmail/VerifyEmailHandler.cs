@@ -54,7 +54,7 @@ namespace Identity.Features.VerifyEmail
             if (!isOtpValid)
             {
                 return Result.Failure<VerifyEmailResult>(
-                    Error.Unauthorized("Invalid OTP code"));
+                    new Error("InvalidOtpCode", "Invalid verification code.", ErrorType.Unauthorized));
             }
 
             user.EmailConfirmed = true;

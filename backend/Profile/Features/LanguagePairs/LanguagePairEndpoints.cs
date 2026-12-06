@@ -13,18 +13,33 @@ public static class LanguagePairEndpoints
     {
         group.MapGet("/language-pairs", async (IMediator mediator, ICurrentUserContext currentUser, CancellationToken cancellationToken) =>
         {
+            if (currentUser.UserId == Guid.Empty)
+            {
+                return Results.Unauthorized();
+            }
+
             var result = await mediator.Send(new GetLanguagePairsQuery(currentUser.UserId), cancellationToken);
             return result.ToHttpResult(Results.Ok);
         }).RequireAuthorization();
 
         group.MapPost("/language-pairs", async (CreateLanguagePairRequest request, IMediator mediator, ICurrentUserContext currentUser, CancellationToken cancellationToken) =>
         {
+            if (currentUser.UserId == Guid.Empty)
+            {
+                return Results.Unauthorized();
+            }
+
             var result = await mediator.Send(new CreateLanguagePairCommand(currentUser.UserId, request.LearningLanguage, request.TranslationLanguage), cancellationToken);
-            return result.ToHttpResult(() => Results.Created("/api/v1/profile/language-pairs", result.Value));
+            return result.ToHttpResult(val => Results.Created("/api/v1/profile/language-pairs", val));
         }).RequireAuthorization();
 
         group.MapPatch("/language-pairs/current", async (SetCurrentLanguagePairRequest request, IMediator mediator, ICurrentUserContext currentUser, CancellationToken cancellationToken) =>
         {
+            if (currentUser.UserId == Guid.Empty)
+            {
+                return Results.Unauthorized();
+            }
+
             var result = await mediator.Send(new SetCurrentLanguagePairCommand(currentUser.UserId, request.LanguagePairId), cancellationToken);
             return result.ToHttpResult(Results.Ok);
         }).RequireAuthorization();

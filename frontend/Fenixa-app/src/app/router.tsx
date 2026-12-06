@@ -3,7 +3,6 @@ import { AppLayout } from './AppLayout'
 import { DashboardPage } from '../pages/DashboardPage'
 import { DeckLibraryPage } from '../pages/DeckLibraryPage'
 import { ConfirmEmailPage } from '../pages/ConfirmEmailPage'
-import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { RegisterPage } from '../pages/RegisterPage'
@@ -20,7 +19,6 @@ export const router = createBrowserRouter([
   { path: '/confirm-email', Component: ConfirmEmailPage },
   { path: '/two-factor', Component: TwoFactorPage },
   { path: '/onboarding', Component: OnboardingPage },
-  { path: '/forgot-password', Component: ForgotPasswordPage },
   { path: '/server-error', Component: ServerErrorPage },
   {
     path: '/',

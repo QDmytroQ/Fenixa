@@ -3,7 +3,12 @@ using Shared.OperationResults;
 
 namespace Content.Features.GetDeckCards;
 
-public sealed record GetDeckCardsQuery(Guid UserId, Guid? DeckId, int Page, int PageSize) : IRequest<Result<GetDeckCardsResponse>>;
+public sealed record GetDeckCardsQuery(
+    Guid UserId,
+    Guid? DeckId,
+    int Page,
+    int PageSize,
+    string? ActiveLanguagePair = null) : IRequest<Result<GetDeckCardsResponse>>;
 
 public sealed record CardDto(
     Guid Id,
@@ -11,6 +16,7 @@ public sealed record CardDto(
     string BackText,
     string ContextExample,
     string AudioUrl,
+    string ImageUrl,
     IReadOnlyList<string> Tags);
 
 public sealed record GetDeckCardsResponse(

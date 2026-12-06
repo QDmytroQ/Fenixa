@@ -1,6 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { profileApi } from './api/profileApi'
-import type { AppSettings, CompleteOnboardingRequest, LanguagePair, LanguagePairsResponse } from './types'
+import type {
+  AppSettings,
+  CompleteOnboardingRequest,
+  LanguagePair,
+  LanguagePairsResponse,
+  ThemeMode,
+  UpdateSettingsRequest,
+} from './types'
 
 const storageKey = 'fenixa.app-settings'
 
@@ -10,6 +18,8 @@ interface AppSettingsContextValue {
   activeLanguagePair: string | null
   loadAppSettings: () => Promise<AppSettings>
   completeOnboarding: (data: CompleteOnboardingRequest) => Promise<void>
+  updateSettings: (data: UpdateSettingsRequest) => Promise<void>
+  updateTheme: (theme: ThemeMode) => Promise<void>
   setCurrentLanguagePair: (languagePairId: string) => Promise<void>
   createLanguagePair: (learningLanguage: string, translationLanguage: string) => Promise<void>
   clearAppSettings: () => void
@@ -39,12 +49,18 @@ function readCachedAppSettings() {
   }
 }
 
-function applyTheme(theme: AppSettings['theme'] | undefined) {
-  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  document.documentElement.classList.toggle('dark', theme === 'dark' || (theme ?? 'system') === 'system' && systemPrefersDark)
+function applyTheme(theme: ThemeMode | undefined) {
+  const isDark =
+    theme === 'dark'
+      ? true
+      : theme === 'light'
+        ? false
+        : window.matchMedia('(prefers-color-scheme: dark)').matches
+  document.documentElement.classList.toggle('dark', isDark)
 }
 
 export function AppSettingsProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient()
   const [appSettings, setAppSettings] = useState<AppSettings | null>(readCachedAppSettings)
   const [languagePairs, setLanguagePairs] = useState<LanguagePair[]>([])
 
@@ -58,7 +74,8 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     setAppSettings(null)
     setLanguagePairs([])
     localStorage.removeItem(storageKey)
-  }, [])
+    queryClient.removeQueries({ queryKey: ['userSettings'] })
+  }, [queryClient])
 
   const applyLanguagePairs = useCallback((response: LanguagePairsResponse) => {
     setLanguagePairs(response.items)
@@ -68,7 +85,9 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
         ...current,
         activeLanguagePair: response.activeLanguagePair || getLanguagePairValue(response.items[0]) || '',
       }
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      if (next.isOnboardingCompleted) {
+        localStorage.setItem(storageKey, JSON.stringify(next))
+      }
       return next
     })
   }, [])
@@ -89,24 +108,44 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     await profileApi.completeOnboarding(data)
     saveAppSettings({ ...appSettings, ...data, isOnboardingCompleted: true })
     applyLanguagePairs((await profileApi.getLanguagePairs()).data)
-  }, [appSettings, applyLanguagePairs, saveAppSettings])
+    await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
+  }, [appSettings, applyLanguagePairs, queryClient, saveAppSettings])
+
+  const updateSettings = useCallback(async (data: UpdateSettingsRequest) => {
+    await profileApi.updateSettings(data)
+    setAppSettings((current) => {
+      if (!current) return current
+      const next: AppSettings = { ...current, ...data }
+      if (next.isOnboardingCompleted) {
+        localStorage.setItem(storageKey, JSON.stringify(next))
+      }
+      return next
+    })
+    await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
+  }, [queryClient])
+
+  const updateTheme = useCallback(async (theme: ThemeMode) => {
+    await updateSettings({ theme })
+  }, [updateSettings])
 
   const setCurrentLanguagePair = useCallback(async (languagePairId: string) => {
     applyLanguagePairs((await profileApi.setCurrentLanguagePair(languagePairId)).data)
-  }, [applyLanguagePairs])
+    await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
+  }, [applyLanguagePairs, queryClient])
 
   const createLanguagePair = useCallback(async (learningLanguage: string, translationLanguage: string) => {
     applyLanguagePairs((await profileApi.createLanguagePair(learningLanguage, translationLanguage)).data)
-  }, [applyLanguagePairs])
+    await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
+  }, [applyLanguagePairs, queryClient])
 
   useEffect(() => {
     applyTheme(appSettings?.theme)
-    if (appSettings?.theme !== 'system') return
+    if ((appSettings?.theme ?? 'system') !== 'system') return
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const updateTheme = () => applyTheme('system')
-    media.addEventListener('change', updateTheme)
-    return () => media.removeEventListener('change', updateTheme)
+    const updateSystemTheme = () => applyTheme('system')
+    media.addEventListener('change', updateSystemTheme)
+    return () => media.removeEventListener('change', updateSystemTheme)
   }, [appSettings?.theme])
 
   // AppSettings is authoritative; the first owned pair only repairs data created before an active pair was stored.
@@ -116,8 +155,30 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
   )
 
   const value = useMemo(
-    () => ({ appSettings, languagePairs, activeLanguagePair, loadAppSettings, completeOnboarding, setCurrentLanguagePair, createLanguagePair, clearAppSettings }),
-    [activeLanguagePair, appSettings, clearAppSettings, completeOnboarding, createLanguagePair, languagePairs, loadAppSettings, setCurrentLanguagePair],
+    () => ({
+      appSettings,
+      languagePairs,
+      activeLanguagePair,
+      loadAppSettings,
+      completeOnboarding,
+      updateSettings,
+      updateTheme,
+      setCurrentLanguagePair,
+      createLanguagePair,
+      clearAppSettings,
+    }),
+    [
+      activeLanguagePair,
+      appSettings,
+      clearAppSettings,
+      completeOnboarding,
+      createLanguagePair,
+      languagePairs,
+      loadAppSettings,
+      setCurrentLanguagePair,
+      updateSettings,
+      updateTheme,
+    ],
   )
 
   return <AppSettingsContext.Provider value={value}>{children}</AppSettingsContext.Provider>

@@ -190,30 +190,35 @@ namespace Study.Features.GetStudySession
         private static BaseExerciseDto CreatePriorityExercise(CardProgress progress, CardContentDetails content, int candidateIndex)
         {
             bool hasContext = !string.IsNullOrWhiteSpace(content.ContextExample);
-            bool tryFillInTheBlank = (candidateIndex % 2 != 0) && hasContext;
+            bool tryFillInTheBlank = (candidateIndex % 2 != 0)
+                && hasContext
+                && content.ContextExample.Contains(content.FrontText, StringComparison.OrdinalIgnoreCase);
 
             if (tryFillInTheBlank)
             {
-                string blankedSentence = content.ContextExample.Replace(content.BackText, "___", StringComparison.OrdinalIgnoreCase);
+                string blankedSentence = content.ContextExample.Replace(content.FrontText, "___", StringComparison.OrdinalIgnoreCase);
                 return new FillInTheBlankExerciseDto
                 {
                     CardIds = new List<Guid> { progress.CardId },
                     Direction = progress.Direction,
                     IsFsrsTarget = false,
                     SentenceWithBlank = blankedSentence,
-                    WordToInsert = content.BackText,
+                    WordToInsert = content.FrontText,
+                    Translation = content.BackText,
                     ImageUrl = content.ImageUrl,
                 };
             }
             else
             {
+                bool isFrontToBack = progress.Direction == CardDirection.FrontToBack;
                 return new WriteWordExerciseDto
                 {
                     CardIds = new List<Guid> { progress.CardId },
                     Direction = progress.Direction,
                     IsFsrsTarget = false,
-                    PromptText = content.FrontText,
-                    TargetWord = content.BackText,
+                    PromptText = isFrontToBack ? content.FrontText : content.BackText,
+                    TargetWord = isFrontToBack ? content.BackText : content.FrontText,
+                    AudioUrl = isFrontToBack ? content.AudioUrl : string.Empty,
                     ImageUrl = content.ImageUrl,
                 };
             }

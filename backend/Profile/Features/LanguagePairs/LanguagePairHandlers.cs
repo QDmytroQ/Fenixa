@@ -1,8 +1,12 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Profile.Domain.Entities;
 using Profile.Persistence;
+using Shared.Domain;
+using Shared.Infrastructure.Outbox;
+using Shared.Messaging.IntegrationEvents;
 using Shared.OperationResults;
 
 namespace Profile.Features.LanguagePairs;
@@ -63,8 +67,18 @@ public sealed class GetLanguagePairsHandler : IRequestHandler<GetLanguagePairsQu
 public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePairCommand, Result<LanguagePairsResponse>>
 {
     private readonly ProfileDbContext _dbContext;
+    private readonly IPublisher _publisher;
+    private readonly ILogger<CreateLanguagePairHandler> _logger;
 
-    public CreateLanguagePairHandler(ProfileDbContext dbContext) => _dbContext = dbContext;
+    public CreateLanguagePairHandler(
+        ProfileDbContext dbContext,
+        IPublisher publisher,
+        ILogger<CreateLanguagePairHandler> logger)
+    {
+        _dbContext = dbContext;
+        _publisher = publisher;
+        _logger = logger;
+    }
 
     public async Task<Result<LanguagePairsResponse>> Handle(CreateLanguagePairCommand request, CancellationToken cancellationToken)
     {
@@ -84,6 +98,7 @@ public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePa
             && item.TranslationLanguage == translationLanguage,
             cancellationToken);
 
+        var isNewPair = pair is null;
         if (pair is null)
         {
             pair = new LanguagePair
@@ -98,7 +113,28 @@ public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePa
         }
 
         settings.ActiveLanguagePair = $"{learningLanguage}_{translationLanguage}";
+
+        OutboxMessage? outboxMessage = null;
+        LanguagePairCreatedIntegrationEvent? integrationEvent = null;
+
+        if (isNewPair)
+        {
+            integrationEvent = new LanguagePairCreatedIntegrationEvent(request.UserId, settings.ActiveLanguagePair);
+            outboxMessage = OutboxMessage.Create(integrationEvent);
+            _dbContext.OutboxMessages.Add(outboxMessage);
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        if (outboxMessage is not null && integrationEvent is not null)
+        {
+            await _dbContext.TryDispatchImmediatelyAsync(
+                outboxMessage,
+                integrationEvent,
+                _publisher,
+                _logger,
+                cancellationToken);
+        }
 
         return Result.Success(new LanguagePairsResponse(
             settings.ActiveLanguagePair,

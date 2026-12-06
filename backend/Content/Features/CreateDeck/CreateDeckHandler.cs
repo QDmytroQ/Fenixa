@@ -4,9 +4,9 @@ using Content.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain.Constants;
 using Shared.Extensions;
 using Shared.OperationResults;
-using System.Text.RegularExpressions;
 
 namespace Content.Features.CreateDeck;
 
@@ -17,10 +17,16 @@ public sealed class CreateDeckCommandValidator : AbstractValidator<CreateDeckCom
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.Name)
             .NotEmpty()
-            .MaximumLength(DeckConstants.DeckNameMaxLength).WithMessage($"Deck name must not exceed {DeckConstants.DeckNameMaxLength} characters.")
-            .Matches(@"^\p{L}+$")
-            .WithMessage("Deck name must contain only letters.");
-        RuleFor(x => x.ActiveLanguagePair).NotEmpty().MaximumLength(DeckConstants.ActiveLanguagePairMaxLength);
+            .MaximumLength(DeckConstants.DeckNameMaxLength)
+            .WithMessage($"Deck name must not exceed {DeckConstants.DeckNameMaxLength} characters.")
+            .Matches(DeckConstants.DeckNamePattern)
+            .WithMessage("Deck name contains invalid characters.")
+            .Must(n => !string.Equals(n.CleanSpaces(), DeckConstants.MainDeckName, StringComparison.OrdinalIgnoreCase))
+            .WithMessage($"Deck name '{DeckConstants.MainDeckName}' is reserved.");
+        RuleFor(x => x.ActiveLanguagePair)
+            .NotEmpty()
+            .Matches(LanguagePairConstants.FormatPattern)
+            .WithMessage("Active language pair must be in the format 'uk_en'.");
     }
 }
 
@@ -32,6 +38,7 @@ public sealed class CreateDeckHandler : IRequestHandler<CreateDeckCommand, Resul
     {
         _context = context;
     }
+
     public async Task<Result<CreateDeckResponse>> Handle(CreateDeckCommand request, CancellationToken cancellationToken)
     {
         var normalizedName = request.Name.CleanSpaces();
@@ -43,11 +50,16 @@ public sealed class CreateDeckHandler : IRequestHandler<CreateDeckCommand, Resul
             return Result<CreateDeckResponse>.Failure(Error.Conflict("You may have no more than 20 decks"));
         }
 
-        var deckExists = await _context.Decks.AnyAsync(d => d.Name == normalizedName && d.UserId == request.UserId, cancellationToken);
+        var deckExists = await _context.Decks.AnyAsync(
+            d => d.UserId == request.UserId
+                && d.ActiveLanguagePair == request.ActiveLanguagePair
+                && d.Name == normalizedName,
+            cancellationToken);
 
         if (deckExists)
         {
-            return Result<CreateDeckResponse>.Failure(Error.Conflict("A deck with the same name already exists for this user."));
+            return Result<CreateDeckResponse>.Failure(
+                Error.Conflict("A deck with the same name already exists for this language pair."));
         }
 
         var newDeck = new Deck
@@ -69,11 +81,8 @@ public sealed class CreateDeckHandler : IRequestHandler<CreateDeckCommand, Resul
         }
         catch (DbUpdateException ex) when (DbUpdateExceptionExtensions.IsUniqueConstraintViolation(ex))
         {
-            var deckId = await _context.Decks.FirstOrDefaultAsync(d => d.Name == request.Name && d.UserId == request.UserId, cancellationToken);
-            if(deckId != null && deckId.Id != Guid.Empty) {
-                return Result<CreateDeckResponse>.Success(new CreateDeckResponse(deckId.Id));
-            }
-            return Result<CreateDeckResponse>.Failure(Error.Conflict("Failed to create a deck"));
+            return Result<CreateDeckResponse>.Failure(
+                Error.Conflict("A deck with the same name already exists for this language pair."));
         }
 
         return Result<CreateDeckResponse>.Success(new CreateDeckResponse(newDeck.Id));

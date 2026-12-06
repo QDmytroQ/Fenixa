@@ -1,13 +1,14 @@
-
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Content.Features.GetDeckCards;
 
 public sealed record GetDeckCardsRequest(
-    int Page,
-    int PageSize
-);
+    int Page = 1,
+    int PageSize = 20,
+    string? ActiveLanguagePair = null);
+
 public static class GetDeckCardsEndpoint
 {
     public static RouteGroupBuilder MapGetDeckCardsEndpoint(this RouteGroupBuilder group)
@@ -19,12 +20,20 @@ public static class GetDeckCardsEndpoint
             ICurrentUserContext currentUser,
             CancellationToken cancellationToken) =>
         {
-            if (currentUser.UserId == Guid.Empty) return Results.Unauthorized();
+            if (currentUser.UserId == Guid.Empty)
+            {
+                return Results.Unauthorized();
+            }
 
-            var query = new GetDeckCardsQuery(currentUser.UserId, deckId, request.Page, request.PageSize);
-            var response = await mediator.Send(query, cancellationToken);
+            var query = new GetDeckCardsQuery(
+                currentUser.UserId,
+                deckId,
+                request.Page,
+                request.PageSize,
+                request.ActiveLanguagePair);
 
-            return Results.Ok(response);
+            var result = await mediator.Send(query, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
         };
 
         group.MapGet("/decks/{deckId:guid}/cards",

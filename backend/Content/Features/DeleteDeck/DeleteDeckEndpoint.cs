@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Content.Features.DeleteDeck;
 
@@ -19,8 +20,8 @@ public static class DeleteDeckEndpoint
             }
 
             var command = new DeleteDeckCommand(currentUser.UserId, deckId);
-            await mediator.Send(command, cancellationToken);
-            return Results.NoContent();
+            var result = await mediator.Send(command, cancellationToken);
+            return result.ToHttpResult(Results.NoContent);
         })
         .RequireAuthorization();
 

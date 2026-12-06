@@ -53,7 +53,8 @@ namespace Identity.Features.TwoFactorAuth
 
             if (!isOtpValid)
             {
-                return Result.Failure<TwoFactorAuthResult>(Error.Unauthorized("Invalid OTP code"));
+                return Result.Failure<TwoFactorAuthResult>(
+                    new Error("InvalidOtpCode", "Invalid verification code.", ErrorType.Unauthorized));
             }
 
             var refreshTokenPair = _refreshTokenGenerator.Generate();

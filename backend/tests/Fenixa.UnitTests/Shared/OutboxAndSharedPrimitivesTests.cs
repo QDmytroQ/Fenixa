@@ -71,6 +71,7 @@ public sealed class OutboxAndSharedPrimitivesTests
 
     [Theory]
     [InlineData(typeof(OnboardingCompletedIntegrationEvent), "profile.onboarding_completed.v1")]
+    [InlineData(typeof(LanguagePairCreatedIntegrationEvent), "profile.language_pair_created.v1")]
     [InlineData(typeof(CardsAddedIntegrationEvent), "content.cards_added.v1")]
     [InlineData(typeof(CardsDeletedIntegrationEvent), "content.cards_deleted.v1")]
     [InlineData(typeof(CardChangedLearningData), "content.card_learning_data_changed.v1")]

@@ -23,7 +23,7 @@ public static class DeleteCardEndpoint
             var command = new DeleteCardCommand(currentUser.UserId, deckId, cardId);
             var result = await mediator.Send(command, cancellationToken);
 
-            return result.ToHttpResult();
+            return result.ToHttpResult(Results.NoContent);
         })
         .RequireAuthorization();
 

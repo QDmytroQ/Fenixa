@@ -6,7 +6,6 @@ using Identity.Features.LogOut;
 using Identity.Features.RefreshToken;
 using Identity.Features.RegisterUser;
 using Identity.Features.TwoFactorAuth;
-using Identity.Features.UpdateGeminiKey;
 using Identity.Features.VerifyEmail;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Options;
@@ -76,7 +75,6 @@ public static class IdentityModuleExtensions
         group.MapRegisterUserEndpoint();
         group.MapLoginUserEndpoint();
         group.MapSessionRestoreEndpoint();
-        group.MapUpdateGeminiKeyEndpoint();
         group.MapLogoutUserEndpoint();
         group.MapVerifyEmailEndpoint();
         group.MapTwoFactorAuthEndpoint();

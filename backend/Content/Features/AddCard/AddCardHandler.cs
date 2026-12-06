@@ -81,20 +81,27 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
             FrontText = normalizedFrontText,
             BackText = request.BackText.CleanSpaces(),
             ContextExample = request.ContextExample?.CleanSpaces() ?? string.Empty,
-            AudioUrl = string.Empty
+            AudioUrl = string.Empty,
+            ImageUrl = request.ImageUrl?.Trim() ?? string.Empty
         };
 
         card.SyncTags(tagsResult.Value);
         _context.Cards.Add(card);
 
-        var cardAddedItem = new CardAddedInfo(card.Id, deck.ActiveLanguagePair);
-        var integrationEvent = new CardsAddedIntegrationEvent(
-            UserId: request.UserId,
-            Cards: new List<CardAddedInfo> { cardAddedItem }
-        );
+        OutboxMessage? outboxMessage = null;
+        CardsAddedIntegrationEvent? integrationEvent = null;
 
-        var outboxMessage = OutboxMessage.Create(integrationEvent);
-        _context.OutboxMessages.Add(outboxMessage);
+        if (deck.IsMain)
+        {
+            var cardAddedItem = new CardAddedInfo(card.Id, deck.ActiveLanguagePair);
+            integrationEvent = new CardsAddedIntegrationEvent(
+                UserId: request.UserId,
+                Cards: new List<CardAddedInfo> { cardAddedItem }
+            );
+
+            outboxMessage = OutboxMessage.Create(integrationEvent);
+            _context.OutboxMessages.Add(outboxMessage);
+        }
 
         try
         {
@@ -102,20 +109,19 @@ public sealed class AddCardHandler : IRequestHandler<AddCardCommand, Result<AddC
         }
         catch (DbUpdateException ex) when (DbUpdateExceptionExtensions.IsUniqueConstraintViolation(ex))
         {
-            var existingCardId = await _context.Cards.AsNoTracking()
-                    .Where(c => c.DeckId == request.DeckId && c.FrontText == normalizedFrontText)
-                    .Select(c => c.Id)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-            return Result<AddCardResult>.Success(new AddCardResult(existingCardId));
+            return Result<AddCardResult>.Failure(
+                Error.Conflict("Card with this Front Text already exists in the deck."));
         }
 
-        await _context.TryDispatchImmediatelyAsync(
-            outboxMessage,
-            integrationEvent,
-            _publisher,
-            _logger,
-            cancellationToken);
+        if (outboxMessage is not null && integrationEvent is not null)
+        {
+            await _context.TryDispatchImmediatelyAsync(
+                outboxMessage,
+                integrationEvent,
+                _publisher,
+                _logger,
+                cancellationToken);
+        }
 
         return Result<AddCardResult>.Success(new AddCardResult(card.Id));
     }

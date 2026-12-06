@@ -47,14 +47,50 @@ public sealed class StudySessionBuilderTests
 
         var contentMap = new Dictionary<Guid, CardContentDetails>
         {
-            [cardId] = new(cardId, "hello", "привіт", "Say hello", "", "")
+            [cardId] = new(cardId, "hello", "привіт", "Say hello", "https://cdn.test/hello.mp3", "https://cdn.test/hello.png")
         };
 
         var session = _builder.BuildSession(progresses, contentMap);
 
         Assert.Single(session.OfType<FlashcardExerciseDto>(), f => f.IsFsrsTarget);
         Assert.Empty(session.OfType<MatchWordsExerciseDto>());
-        Assert.Single(session, e => !e.IsFsrsTarget);
+        var writeExercise = Assert.Single(session.OfType<WriteWordExerciseDto>());
+        Assert.False(writeExercise.IsFsrsTarget);
+        Assert.Equal("hello", writeExercise.PromptText);
+        Assert.Equal("привіт", writeExercise.TargetWord);
+        Assert.Equal("https://cdn.test/hello.mp3", writeExercise.AudioUrl);
+        Assert.Equal("https://cdn.test/hello.png", writeExercise.ImageUrl);
+    }
+
+    [Fact]
+    public void BuildSession_SingleCardBackToFront_AlignsWriteWordPromptTargetAndAudio()
+    {
+        var cardId = Guid.NewGuid();
+        var progresses = new List<CardProgress>
+        {
+            new()
+            {
+                UserId = Guid.NewGuid(),
+                CardId = cardId,
+                Direction = CardDirection.BackToFront,
+                ActiveLanguagePair = "en_uk",
+                Status = CardStatus.New
+            }
+        };
+
+        var contentMap = new Dictionary<Guid, CardContentDetails>
+        {
+            [cardId] = new(cardId, "hello", "привіт", "Say hello", "https://cdn.test/hello.mp3", "https://cdn.test/hello.png")
+        };
+
+        var session = _builder.BuildSession(progresses, contentMap);
+
+        var writeExercise = Assert.Single(session.OfType<WriteWordExerciseDto>());
+        Assert.Equal(CardDirection.BackToFront, writeExercise.Direction);
+        Assert.Equal("привіт", writeExercise.PromptText);
+        Assert.Equal("hello", writeExercise.TargetWord);
+        Assert.Equal(string.Empty, writeExercise.AudioUrl);
+        Assert.Equal("https://cdn.test/hello.png", writeExercise.ImageUrl);
     }
 
     [Fact]
@@ -81,9 +117,9 @@ public sealed class StudySessionBuilderTests
                 cardId,
                 $"front{i}",
                 $"back{i}",
-                $"Sentence with back{i} inside",
+                $"Sentence with front{i} inside",
                 string.Empty,
-                string.Empty);
+                $"https://cdn.test/{i}.png");
         }
 
         var session = _builder.BuildSession(progresses, contentMap);
@@ -100,6 +136,44 @@ public sealed class StudySessionBuilderTests
         Assert.Single(writeExercises);
         Assert.Single(fillExercises);
         Assert.Contains("___", fillExercises[0].SentenceWithBlank);
+        Assert.StartsWith("front", fillExercises[0].WordToInsert);
+        Assert.StartsWith("back", fillExercises[0].Translation);
+        Assert.StartsWith("https://cdn.test/", fillExercises[0].ImageUrl);
         Assert.IsType<MatchWordsExerciseDto>(session.Last());
+    }
+
+    [Fact]
+    public void BuildSession_WhenContextDoesNotContainFrontText_FallsBackToWriteWordInsteadOfBrokenBlank()
+    {
+        var userId = Guid.NewGuid();
+        var progresses = new List<CardProgress>();
+        var contentMap = new Dictionary<Guid, CardContentDetails>();
+
+        for (var i = 1; i <= 5; i++)
+        {
+            var cardId = Guid.NewGuid();
+            progresses.Add(new CardProgress
+            {
+                UserId = userId,
+                CardId = cardId,
+                Direction = CardDirection.FrontToBack,
+                ActiveLanguagePair = "en_uk",
+                Status = CardStatus.Review,
+                Stability = 3.0 + i
+            });
+
+            contentMap[cardId] = new CardContentDetails(
+                cardId,
+                $"front{i}",
+                $"back{i}",
+                "Unrelated context sentence",
+                string.Empty,
+                string.Empty);
+        }
+
+        var session = _builder.BuildSession(progresses, contentMap);
+
+        Assert.Empty(session.OfType<FillInTheBlankExerciseDto>());
+        Assert.Equal(2, session.OfType<WriteWordExerciseDto>().Count());
     }
 }

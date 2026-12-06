@@ -116,7 +116,11 @@ namespace Content.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("UserId", "Name")
+                    b.HasIndex("UserId", "ActiveLanguagePair")
+                        .IsUnique()
+                        .HasFilter("[IsMain] = 1");
+
+                    b.HasIndex("UserId", "ActiveLanguagePair", "Name")
                         .IsUnique();
 
                     b.ToTable("decks", "content");

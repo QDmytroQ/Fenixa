@@ -3,7 +3,6 @@ using Identity.Infrastructure;
 using MediatR;
 using Shared.Abstractions;
 using Shared.Extensions;
-using Shared.OperationResults;
 
 namespace Identity.Features.ChangePassword;
 
@@ -36,27 +35,17 @@ public static class ChangePasswordEndpoint
 
             var result = await mediator.Send(command, cancellationToken);
 
-            if (result.IsFailure)
+            return result.ToHttpResult(auth =>
             {
-                if (result.Error.Type == ErrorType.Unauthorized)
-                {
-                    return Results.Json(
-                        new { result.Error.Code, result.Error.Message },
-                        statusCode: StatusCodes.Status401Unauthorized);
-                }
+                authCookieWriter.ClearAll();
+                authCookieWriter.Append(
+                    auth.AccessToken,
+                    auth.AccessExpires,
+                    auth.RawRefreshToken,
+                    auth.RefreshExpires);
 
-                return result.ToHttpResult(_ => Results.NoContent());
-            }
-
-            var auth = result.Value;
-            authCookieWriter.ClearAll();
-            authCookieWriter.Append(
-                auth.AccessToken,
-                auth.AccessExpires,
-                auth.RawRefreshToken,
-                auth.RefreshExpires);
-
-            return Results.Ok(new AuthStateResponse(AuthStates.Authenticated));
+                return Results.Ok(new AuthStateResponse(AuthStates.Authenticated));
+            });
         })
         .RequireAuthorization();
 

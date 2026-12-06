@@ -25,14 +25,25 @@ public sealed class DeleteDeckHandler : IRequestHandler<DeleteDeckCommand, Resul
     }
     public async Task<Result> Handle(DeleteDeckCommand request, CancellationToken cancellationToken)
     {
-        var deletedRows = await _context.Decks
-               .Where(d => d.Id == request.DeckId && d.UserId == request.UserId)
-               .ExecuteDeleteAsync(cancellationToken);
+        var deck = await _context.Decks
+            .AsNoTracking()
+            .Where(d => d.Id == request.DeckId && d.UserId == request.UserId)
+            .Select(d => new { d.Id, d.IsMain })
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (deletedRows == 0)
+        if (deck is null)
         {
             return Result.Failure(Error.NotFound("Deck not found."));
         }
+
+        if (deck.IsMain)
+        {
+            return Result.Failure(Error.Forbidden("Main deck cannot be deleted."));
+        }
+
+        await _context.Decks
+            .Where(d => d.Id == request.DeckId && d.UserId == request.UserId && !d.IsMain)
+            .ExecuteDeleteAsync(cancellationToken);
 
         return Result.Success();
     }

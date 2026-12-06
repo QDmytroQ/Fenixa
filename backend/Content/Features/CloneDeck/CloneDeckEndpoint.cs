@@ -1,6 +1,7 @@
 using MediatR;
 using Shared.Abstractions;
 using Shared.Api;
+using Shared.Extensions;
 
 namespace Content.Features.CloneDeck;
 
@@ -25,7 +26,7 @@ public static class CloneDeckEndpoint
 
             var command = new CloneDeckCommand(currentUser.UserId, sourceDeckId, request.NewDeckName);
             var response = await mediator.Send(command, cancellationToken);
-            return Results.Created($"{ApiRoutes.ContentBase}/decks/{response.Value.NewDeckId}", response);
+            return response.ToHttpResult(val => Results.Created($"{ApiRoutes.ContentBase}/decks/{val.NewDeckId}", val));
         })
         .RequireAuthorization();
 

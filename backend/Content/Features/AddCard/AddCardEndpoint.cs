@@ -1,5 +1,3 @@
-using Azure;
-using Content.Domain.Entities;
 using MediatR;
 using Shared.Abstractions;
 using Shared.Api;
@@ -12,7 +10,8 @@ public sealed record AddCardRequest(
     string FrontText,
     string BackText,
     string ContextExample,
-    IReadOnlyList<string> TagNames);
+    IReadOnlyList<string>? TagNames,
+    string? ImageUrl = null);
 
 public static class AddCardEndpoint
 {
@@ -36,16 +35,13 @@ public static class AddCardEndpoint
                 request.FrontText,
                 request.BackText,
                 request.ContextExample,
-                request.TagNames);
+                request.TagNames,
+                request.ImageUrl);
 
             var result = await mediator.Send(command, cancellationToken);
 
-            return result.ToHttpResult(auth =>
-            {
-
-                return Results.Created($"{ApiRoutes.ContentBase}/decks/{deckId}/cards/{result.Value.CardId}", result);
-            });
-
+            return result.ToHttpResult(val =>
+                Results.Created($"{ApiRoutes.ContentBase}/decks/{deckId}/cards/{val.CardId}", new AddCardResponse(val.CardId)));
         }).RequireAuthorization();
 
         return group;

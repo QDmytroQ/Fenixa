@@ -3,6 +3,7 @@ using Content.Features.CloneDeck;
 using Content.Features.CreateDeck;
 using Content.Features.DeleteCard;
 using Content.Features.DeleteDeck;
+using Content.Features.GetCardById;
 using Content.Features.GetDeckCards;
 using Content.Features.GetDecks;
 using Content.Features.UpdateCard;
@@ -48,6 +49,7 @@ public static class ContentModuleExtensions
         group.MapDeleteDeckEndpoint();
         group.MapClonePublicDeckEndpoint();
         group.MapGetDeckCardsEndpoint();
+        group.MapGetCardByIdEndpoint();
         group.MapAddCardEndpoint();
         group.MapUpdateCardEndpoint();
         group.MapDeleteCardEndpoint();

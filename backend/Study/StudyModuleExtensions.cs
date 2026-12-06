@@ -6,8 +6,6 @@ using FSRS.Core.Extensions;
 using Shared.Api;
 using Study.Features.GetStudyCardCounts;
 using Study.Features.GetStudySession;
-using Study.Features.GetStudyStatistics;
-using Study.Features.LogDailyActivity;
 using Study.Features.ReviewCard;
 using Study.Persistence;
 using Study.Domain.interfaces;
@@ -47,8 +45,6 @@ public static class StudyModuleExtensions
         group.MapGetStudyCardCountsEndpoint();
         group.MapGetStudySessionEndpoint();
         group.MapReviewCardsEndpoint();
-        group.MapLogDailyActivityEndpoint();
-        group.MapGetStudyStatisticsEndpoint();
 
         return app;
     }

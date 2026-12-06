@@ -58,6 +58,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
                 d.Id,
                 d.Name,
                 d.ActiveLanguagePair,
+                d.IsMain,
                 d.IsPublic,
                 d.Cards.Count))
             .ToListAsync(cancellationToken);
@@ -93,6 +94,7 @@ public sealed class GetDecksHandler : IRequestHandler<GetDecksQuery, Result<GetD
                 d.Id,
                 d.Name,
                 d.ActiveLanguagePair,
+                d.IsMain,
                 d.IsPublic,
                 d.Cards.Count))
             .ToListAsync(cancellationToken);

@@ -1,8 +1,8 @@
-using Content.Features.Shared;
 using Content.Persistence;
-using MediatR;
 using FluentValidation;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain.Constants;
 using Shared.OperationResults;
 
 namespace Content.Features.GetDeckCards;
@@ -17,21 +17,31 @@ public sealed class GetDeckCardsQueryValidator : AbstractValidator<GetDeckCardsQ
         RuleFor(x => x.PageSize)
             .InclusiveBetween(10, 50)
             .WithMessage("PageSize must be between 10 and 50.");
+
+        When(x => x.DeckId is null, () =>
+        {
+            RuleFor(x => x.ActiveLanguagePair)
+                .NotEmpty()
+                .Matches(LanguagePairConstants.FormatPattern)
+                .WithMessage("Active language pair must be in the format 'uk_en'.");
+        });
     }
 }
 
 public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Result<GetDeckCardsResponse>>
 {
     private readonly ContentDbContext _context;
+
     public GetDeckCardsHandler(ContentDbContext context)
     {
         _context = context;
     }
+
     public async Task<Result<GetDeckCardsResponse>> Handle(GetDeckCardsQuery request, CancellationToken cancellationToken)
     {
         var deckQuery = _context.Decks
-                .AsNoTracking()
-                .Where(d => d.UserId == request.UserId);
+            .AsNoTracking()
+            .Where(d => d.UserId == request.UserId);
 
         if (request.DeckId.HasValue)
         {
@@ -39,7 +49,7 @@ public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Res
         }
         else
         {
-            deckQuery = deckQuery.Where(d => d.IsMain == true);
+            deckQuery = deckQuery.Where(d => d.IsMain && d.ActiveLanguagePair == request.ActiveLanguagePair);
         }
 
         var deck = await deckQuery
@@ -54,6 +64,8 @@ public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Res
         var cards = await _context.Cards
             .AsNoTracking()
             .Where(c => c.DeckId == deck.Id)
+            .OrderBy(c => c.FrontText)
+            .ThenBy(c => c.Id)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(c => new CardDto(
@@ -62,12 +74,12 @@ public sealed class GetDeckCardsHandler : IRequestHandler<GetDeckCardsQuery, Res
                 c.BackText,
                 c.ContextExample,
                 c.AudioUrl,
+                c.ImageUrl,
                 c.CardTags.Select(ct => ct.Tag.Name).ToList()
             ))
             .ToListAsync(cancellationToken);
 
-
-        var totalCards = await _context.Cards.CountAsync(c => c.DeckId == request.DeckId, cancellationToken);
+        var totalCards = await _context.Cards.CountAsync(c => c.DeckId == deck.Id, cancellationToken);
 
         var response = new GetDeckCardsResponse(
             deck.Id,

@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Profile.Features.GetUserSettings;
 
@@ -18,8 +19,8 @@ public static class GetUserSettingsEndpoint
             }
 
             var query = new GetUserSettingsQuery(currentUser.UserId);
-            var response = await mediator.Send(query, cancellationToken);
-            return Results.Ok(response);
+            var result = await mediator.Send(query, cancellationToken);
+            return result.ToHttpResult(Results.Ok);
         })
         .RequireAuthorization();
 

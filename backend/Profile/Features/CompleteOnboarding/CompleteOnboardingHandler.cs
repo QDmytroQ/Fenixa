@@ -18,14 +18,31 @@ public sealed class CompleteOnboardingCommandValidator : AbstractValidator<Compl
     {
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.Timezone).NotEmpty().MaximumLength(64);
-        RuleFor(x => x.Theme).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.Theme)
+            .NotEmpty()
+            .MaximumLength(32)
+            .Must(t => t is "system" or "light" or "dark")
+            .WithMessage("Theme must be 'system', 'light', or 'dark'.");
         RuleFor(x => x.AppLanguage).NotEmpty().MaximumLength(16);
         RuleFor(x => x.ActiveLanguagePair)
             .NotEmpty()
             .MaximumLength(LanguagePairConstants.MaxLength)
             .Matches(LanguagePairConstants.FormatPattern)
-            .WithMessage("Active language pair must be in the format 'uk_en'.");
+            .WithMessage("Active language pair must be in the format 'uk_en'.")
+            .Must(HaveDistinctLanguages)
+            .WithMessage("Learning and translation languages must be different.");
         RuleFor(x => x.DailyReminderTime).NotEmpty().MaximumLength(8);
+    }
+
+    private static bool HaveDistinctLanguages(string? pair)
+    {
+        if (string.IsNullOrWhiteSpace(pair))
+        {
+            return true;
+        }
+
+        var parts = pair.Split('_');
+        return parts.Length != 2 || !string.Equals(parts[0], parts[1], StringComparison.OrdinalIgnoreCase);
     }
 }
 

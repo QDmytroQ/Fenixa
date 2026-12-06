@@ -53,7 +53,7 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<
         if (user == null)
         {
             return Result.Failure<LoginUserAuthResult>(
-                Error.Unauthorized("Invalid email or password"));
+                new Error("InvalidCredentials", "Invalid email or password.", ErrorType.Unauthorized));
         }
 
         var isPasswordValid = _passwordHasher.VerifyHashedPassword(
@@ -65,7 +65,7 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, Result<
         if (!isPasswordValid)
         {
             return Result.Failure<LoginUserAuthResult>(
-                Error.Unauthorized("Invalid email or password"));
+                new Error("InvalidCredentials", "Invalid email or password.", ErrorType.Unauthorized));
         }
 
         if (!user.EmailConfirmed)

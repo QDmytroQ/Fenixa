@@ -1,7 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY *.slnx ./
 COPY Identity/*.csproj Identity/
 COPY Profile/*.csproj Profile/
 COPY Shared/*.csproj Shared/
@@ -10,7 +9,7 @@ COPY Content/*.csproj Content/
 COPY Study/*.csproj Study/
 COPY Fenixa.Api/*.csproj Fenixa.Api/
 
-RUN dotnet restore
+RUN dotnet restore Fenixa.Api/Fenixa.Api.csproj
 
 COPY . .
 

@@ -8,6 +8,7 @@ public static class IntegrationEventRegistry
     private static readonly Dictionary<string, Type> NameToType = new(StringComparer.Ordinal)
     {
         ["profile.onboarding_completed.v1"] = typeof(OnboardingCompletedIntegrationEvent),
+        ["profile.language_pair_created.v1"] = typeof(LanguagePairCreatedIntegrationEvent),
         ["content.cards_added.v1"] = typeof(CardsAddedIntegrationEvent),
         ["content.cards_deleted.v1"] = typeof(CardsDeletedIntegrationEvent),
         ["content.card_learning_data_changed.v1"] = typeof(CardChangedLearningData),

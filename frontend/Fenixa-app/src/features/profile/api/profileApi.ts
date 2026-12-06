@@ -1,10 +1,21 @@
 import { http } from '../../../shared/api/http'
-import type { AppSettings, CompleteOnboardingRequest, LanguagePairsResponse } from '../types'
+import type {
+  AppSettings,
+  CompleteOnboardingRequest,
+  LanguagePairsResponse,
+  UpdateSettingsRequest,
+  UserSettings,
+} from '../types'
 
 export const profileApi = {
   getAppSettings: () => http.get<AppSettings>('/profile/app-settings'),
-  completeOnboarding: (data: CompleteOnboardingRequest) => http.post('/profile/onboarding/complete', data),
+  getUserSettings: () => http.get<UserSettings>('/profile/settings'),
+  updateSettings: (data: UpdateSettingsRequest) => http.put('/profile/settings', data),
+  completeOnboarding: (data: CompleteOnboardingRequest) =>
+    http.post('/profile/onboarding/complete', data, { skipGlobalErrorToast: true }),
   getLanguagePairs: () => http.get<LanguagePairsResponse>('/profile/language-pairs'),
-  createLanguagePair: (learningLanguage: string, translationLanguage: string) => http.post<LanguagePairsResponse>('/profile/language-pairs', { learningLanguage, translationLanguage }),
-  setCurrentLanguagePair: (languagePairId: string) => http.patch<LanguagePairsResponse>('/profile/language-pairs/current', { languagePairId }),
+  createLanguagePair: (learningLanguage: string, translationLanguage: string) =>
+    http.post<LanguagePairsResponse>('/profile/language-pairs', { learningLanguage, translationLanguage }),
+  setCurrentLanguagePair: (languagePairId: string) =>
+    http.patch<LanguagePairsResponse>('/profile/language-pairs/current', { languagePairId }),
 }

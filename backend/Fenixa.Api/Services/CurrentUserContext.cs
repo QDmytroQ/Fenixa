@@ -17,7 +17,7 @@ public sealed class CurrentUserContext : ICurrentUserContext
         get
         {
             var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Guid.TryParse(userId, out var id) ? id : throw new InvalidOperationException("User ID is not available.");
+            return Guid.TryParse(userId, out var id) ? id : Guid.Empty;
         }
     }
 }

@@ -15,16 +15,17 @@ public class Card
     public Deck Deck { get; set; } = null!;
     public ICollection<CardTag> CardTags { get; set; } = new List<CardTag>();
 
-    public CardUpdateResult UpdateDetails(string? front, string? back, string? context, string? audioUrl)
+    public CardUpdateResult UpdateDetails(string? front, string? back, string? context, string? audioUrl, string? imageUrl = null)
     {
         var frontChanged = UpdateProperty(front, v => FrontText = v, FrontText);
         var backChanged = UpdateProperty(back, v => BackText = v, BackText);
         var contextChanged = UpdateProperty(context, v => ContextExample = v, ContextExample);
         var audioChanged = UpdateProperty(audioUrl, v => AudioUrl = v, AudioUrl);
+        var imageChanged = UpdateTrimmedProperty(imageUrl, v => ImageUrl = v, ImageUrl);
 
         return new CardUpdateResult(
-            HasChanges: frontChanged || backChanged || contextChanged || audioChanged,
-            LearningDataChanged: frontChanged || backChanged 
+            HasChanges: frontChanged || backChanged || contextChanged || audioChanged || imageChanged,
+            LearningDataChanged: frontChanged || backChanged
         );
     }
 
@@ -54,6 +55,23 @@ public class Card
         }
 
         var trimmed = newValue.CleanSpaces();
+        if (currentValue == trimmed)
+        {
+            return false;
+        }
+
+        setter(trimmed);
+        return true;
+    }
+
+    private static bool UpdateTrimmedProperty(string? newValue, Action<string> setter, string currentValue)
+    {
+        if (newValue is null)
+        {
+            return false;
+        }
+
+        var trimmed = newValue.Trim();
         if (currentValue == trimmed)
         {
             return false;

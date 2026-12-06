@@ -1,5 +1,6 @@
 using MediatR;
 using Shared.Abstractions;
+using Shared.Extensions;
 
 namespace Content.Features.UpdateDeck;
 
@@ -27,8 +28,8 @@ public static class UpdateDeckEndpoint
                 request.Name,
                 request.IsPublic);
 
-            await mediator.Send(command, cancellationToken);
-            return Results.NoContent();
+            var result = await mediator.Send(command, cancellationToken);
+            return result.ToHttpResult(Results.NoContent);
         })
         .RequireAuthorization();
 

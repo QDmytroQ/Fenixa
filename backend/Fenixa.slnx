@@ -4,6 +4,10 @@
     <File Path="docker-compose.yml" />
     <File Path="Dockerfile" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fenixa.UnitTests/Fenixa.UnitTests.csproj" />
+    <Project Path="tests/Fenixa.IntegrationTests/Fenixa.IntegrationTests.csproj" />
+  </Folder>
   <Project Path="Content/Content.csproj" Id="91b79365-0e8e-486b-a4ba-e43a0ceb1298" />
   <Project Path="Fenixa.Api/Fenixa.Api.csproj" />
   <Project Path="Identity/Identity.csproj" Id="c3e3c375-2c3a-48ab-9f06-990bfeacf568" />

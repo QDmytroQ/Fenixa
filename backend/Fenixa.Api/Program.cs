@@ -129,3 +129,5 @@ app.MapContentEndpoints();
 app.MapStudyEndpoints();
 
 app.Run();
+
+public partial class Program;

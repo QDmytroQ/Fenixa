@@ -4,7 +4,9 @@ using System.Text;
 
 namespace Notifications.Infrastructure
 {
+    using MailKit;
     using MailKit.Net.Smtp;
+    using MailKit.Security;
     using Microsoft.AspNetCore.Builder.Extensions;
     using Microsoft.Extensions.Options;
     using MimeKit;
@@ -31,13 +33,12 @@ namespace Notifications.Infrastructure
             mimeMessage.Body = bodyBuilder.ToMessageBody();
 
             using var client = new SmtpClient();
-
-            await client.ConnectAsync(_smtpOptions.Host, _smtpOptions.Port,
-                MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
-
+            var socketOptions = _smtpOptions.UseSsl
+                ? SecureSocketOptions.StartTls
+                : SecureSocketOptions.Auto;
+            await client.ConnectAsync(_smtpOptions.Host, _smtpOptions.Port, socketOptions, cancellationToken);
             await client.AuthenticateAsync(_smtpOptions.Username, _smtpOptions.Password, cancellationToken);
-
-            await client.SendAsync(mimeMessage, cancellationToken);
+            await client.SendAsync(FormatOptions.Default, new SendRequest(mimeMessage), cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
         }
     }

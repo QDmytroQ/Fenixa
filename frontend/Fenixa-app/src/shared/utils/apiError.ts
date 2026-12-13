@@ -1,4 +1,18 @@
 import { isAxiosError } from 'axios'
+import { i18n } from '../i18n'
+
+const STRUCTURED_ERROR_CODE_KEYS = {
+  InvalidCredentials: 'apiErrors.codes.InvalidCredentials',
+  InvalidOtpCode: 'apiErrors.codes.InvalidOtpCode',
+  InvalidCurrentPassword: 'apiErrors.codes.InvalidCurrentPassword',
+  EmailAlreadyInUse: 'apiErrors.codes.EmailAlreadyInUse',
+} as const
+
+type StructuredErrorCode = keyof typeof STRUCTURED_ERROR_CODE_KEYS
+
+function isStructuredErrorCode(code: string): code is StructuredErrorCode {
+  return Object.prototype.hasOwnProperty.call(STRUCTURED_ERROR_CODE_KEYS, code)
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -33,7 +47,7 @@ export function getApiErrorCode(error: unknown): string | null {
 }
 
 export function extractApiErrorMessage(error: unknown, fallback?: string): string {
-  const defaultFallback = fallback ?? 'Не вдалося виконати запит. Спробуйте ще раз.'
+  const defaultFallback = fallback ?? i18n.t('apiErrors.default')
   if (!isAxiosError(error)) return defaultFallback
 
   const data: unknown = error.response?.data
@@ -43,6 +57,13 @@ export function extractApiErrorMessage(error: unknown, fallback?: string): strin
   }
 
   if (isRecord(data)) {
+    if (typeof data.code === 'string') {
+      const trimmedCode = data.code.trim()
+      if (isStructuredErrorCode(trimmedCode)) {
+        return i18n.t(STRUCTURED_ERROR_CODE_KEYS[trimmedCode])
+      }
+    }
+
     if (typeof data.message === 'string' && data.message.trim().length > 0) {
       return data.message.trim()
     }
@@ -63,22 +84,22 @@ export function extractApiErrorMessage(error: unknown, fallback?: string): strin
 
   switch (error.response?.status) {
     case 400:
-      return 'Некоректний запит. Перевірте введені дані.'
+      return i18n.t('apiErrors.status.400')
     case 401:
-      return 'Не вдалося авторизуватися. Перевірте введені дані.'
+      return i18n.t('apiErrors.status.401')
     case 403:
-      return 'У вас немає доступу до цієї дії.'
+      return i18n.t('apiErrors.status.403')
     case 404:
-      return 'Запитуваний ресурс не знайдено.'
+      return i18n.t('apiErrors.status.404')
     case 409:
-      return 'Не вдалося виконати дію через конфлікт даних.'
+      return i18n.t('apiErrors.status.409')
     case 422:
-      return 'Перевірте правильність введених даних.'
+      return i18n.t('apiErrors.status.422')
     case 429:
-      return 'Забагато запитів. Спробуйте трохи пізніше.'
+      return i18n.t('apiErrors.status.429')
     default:
       return error.response
         ? defaultFallback
-        : (fallback ?? 'Не вдалося з’єднатися із сервером. Перевірте інтернет-з’єднання.')
+        : (fallback ?? i18n.t('apiErrors.network'))
   }
 }

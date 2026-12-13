@@ -36,6 +36,7 @@ public static class ContentModuleExtensions
         services.AddScoped<ITagService, TagService>();
         services.AddScoped<ICardContentReader, CardContentReader>();
         services.AddHostedService<OutboxWorker<ContentDbContext>>();
+        services.AddSingleton<ILocalTranslator, BergamotLocalTranslator>();
         return services;
     }
 

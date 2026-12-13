@@ -11,7 +11,7 @@
 ## 2. Folder Structure (`frontend/Fenixa-app/src/`) & Layer Rules
 Strict unidirectional dependency flow (`app` -> `pages` -> `features` -> `shared`):
 - `app/`: App composition — `providers.tsx` (`QueryClientProvider` -> `AppSettingsProvider` -> `AuthProvider` -> `StudyProvider` + `ToastViewport`), `router.tsx` (public, service `/confirm-email`, `/two-factor`, `/onboarding`, `/server-error`, and protected routes), `AppLayout.tsx` (auth/onboarding guards, responsive nav, distraction-free mode on `/study`).
-- `pages/`: Route-level pages (`DashboardPage`, `DeckLibraryPage`, `StudySessionPage`, `CardFormPage`, `AccountPage`, etc.). Compose features and URL params; no raw `axios` configuration.
+- `pages/`: Route-level pages (`DashboardPage`, `QuizzesPage`, `StudySessionPage`, `CardFormPage`, `AccountPage`, etc.). Compose features and URL params; no raw `axios` configuration.
 - `features/<domain>/` (`auth`, `profile`, `content`, `study`): Isolated business modules:
   - `api/<domain>Api.ts`: Sole HTTP layer over `shared/api/http.ts`. Direct `http.get/post` or raw `axios` calls inside JSX components are forbidden.
   - `components/`: Domain UI and container components.

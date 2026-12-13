@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Profile.Domain.Constants;
 using Profile.Persistence;
 using Shared.Domain.Constants;
 using Shared.OperationResults;
@@ -20,6 +21,15 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
                 .WithMessage("Theme must be 'system', 'light', or 'dark'.");
         });
 
+        When(x => x.AppLanguage is not null, () =>
+        {
+            RuleFor(x => x.AppLanguage!)
+                .NotEmpty()
+                .MaximumLength(16)
+                .Must(SupportedLanguages.IsSupported)
+                .WithMessage("Interface language must be one of: 'en', 'fr', 'uk'.");
+        });
+
         When(x => x.ActiveLanguagePair is not null, () =>
         {
             RuleFor(x => x.ActiveLanguagePair!)
@@ -28,8 +38,23 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
                 .Matches(LanguagePairConstants.FormatPattern)
                 .WithMessage("Active language pair must be in the format 'uk_en'.")
                 .Must(HaveDistinctLanguages)
-                .WithMessage("Learning and translation languages must be different.");
+                .WithMessage("Learning and translation languages must be different.")
+                .Must(HaveSupportedLanguages)
+                .WithMessage("Supported languages are 'en', 'fr', and 'uk'.");
         });
+
+        When(
+            x => x.AppLanguage is not null
+                && x.ActiveLanguagePair is not null
+                && SupportedLanguages.IsSupported(x.AppLanguage)
+                && SupportedLanguages.TryParseSupportedPair(x.ActiveLanguagePair, out _, out _),
+            () =>
+            {
+                RuleFor(x => x)
+                    .Must(x => SupportedLanguages.BelongsToPair(x.AppLanguage!, x.ActiveLanguagePair!))
+                    .OverridePropertyName(nameof(UpdateSettingsCommand.AppLanguage))
+                    .WithMessage("Interface language must belong to the active language pair.");
+            });
     }
 
     private static bool HaveDistinctLanguages(string? pair)
@@ -41,6 +66,18 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
 
         var parts = pair.Split('_');
         return parts.Length != 2 || !string.Equals(parts[0], parts[1], StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool HaveSupportedLanguages(string? pair)
+    {
+        if (string.IsNullOrWhiteSpace(pair))
+        {
+            return true;
+        }
+
+        var parts = pair.Split('_');
+        return parts.Length != 2
+            || (SupportedLanguages.IsSupported(parts[0]) && SupportedLanguages.IsSupported(parts[1]));
     }
 }
 
@@ -63,6 +100,50 @@ public sealed class UpdateSettingsHandler : IRequestHandler<UpdateSettingsComman
             return Result.Failure(Error.NotFound("User settings not found."));
         }
 
+        if (request.ActiveLanguagePair is not null)
+        {
+            if (!SupportedLanguages.TryParseSupportedPair(request.ActiveLanguagePair, out var learning, out var translation))
+            {
+                return Result.Failure(Error.Validation("Supported languages are 'en', 'fr', and 'uk'."));
+            }
+
+            var languagePairExists = await _dbContext.LanguagePairs.AnyAsync(pair =>
+                pair.UserId == request.UserId
+                && pair.LearningLanguage == learning
+                && pair.TranslationLanguage == translation,
+                cancellationToken);
+
+            if (!languagePairExists)
+            {
+                return Result.Failure(Error.Validation("Active language pair must exist for the user."));
+            }
+
+            if (request.AppLanguage is null)
+            {
+                settings.ApplyActiveLanguagePair(learning, translation);
+            }
+            else
+            {
+                if (!SupportedLanguages.BelongsToPair(request.AppLanguage, request.ActiveLanguagePair))
+                {
+                    return Result.Failure(Error.Validation("Interface language must belong to the active language pair."));
+                }
+
+                settings.ActiveLanguagePair = request.ActiveLanguagePair;
+                settings.AppLanguage = request.AppLanguage;
+            }
+        }
+        else if (request.AppLanguage is not null)
+        {
+            if (string.IsNullOrWhiteSpace(settings.ActiveLanguagePair)
+                || !SupportedLanguages.BelongsToPair(request.AppLanguage, settings.ActiveLanguagePair))
+            {
+                return Result.Failure(Error.Validation("Interface language must belong to the active language pair."));
+            }
+
+            settings.AppLanguage = request.AppLanguage;
+        }
+
         if (request.Timezone is not null)
         {
             settings.Timezone = request.Timezone;
@@ -71,28 +152,6 @@ public sealed class UpdateSettingsHandler : IRequestHandler<UpdateSettingsComman
         if (request.Theme is not null)
         {
             settings.Theme = request.Theme;
-        }
-
-        if (request.AppLanguage is not null)
-        {
-            settings.AppLanguage = request.AppLanguage;
-        }
-
-        if (request.ActiveLanguagePair is not null)
-        {
-            var languageCodes = request.ActiveLanguagePair.Split('_');
-            var languagePairExists = await _dbContext.LanguagePairs.AnyAsync(pair =>
-                pair.UserId == request.UserId
-                && pair.LearningLanguage == languageCodes[0]
-                && pair.TranslationLanguage == languageCodes[1],
-                cancellationToken);
-
-            if (!languagePairExists)
-            {
-                return Result.Failure(Error.Validation("Active language pair must exist for the user."));
-            }
-
-            settings.ActiveLanguagePair = request.ActiveLanguagePair;
         }
 
         if (request.DailyReminderTime is not null)

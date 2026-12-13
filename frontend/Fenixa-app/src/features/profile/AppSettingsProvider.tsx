@@ -1,13 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { isSupportedLanguage } from '../../shared/constants/languages'
+import { i18n } from '../../shared/i18n'
 import { profileApi } from './api/profileApi'
 import type {
   AppSettings,
   CompleteOnboardingRequest,
   LanguagePair,
   LanguagePairsResponse,
+  SupportedLanguage,
   ThemeMode,
   UpdateSettingsRequest,
+  UserSettings,
 } from './types'
 
 const storageKey = 'fenixa.app-settings'
@@ -20,8 +24,9 @@ interface AppSettingsContextValue {
   completeOnboarding: (data: CompleteOnboardingRequest) => Promise<void>
   updateSettings: (data: UpdateSettingsRequest) => Promise<void>
   updateTheme: (theme: ThemeMode) => Promise<void>
+  updateAppLanguage: (appLanguage: SupportedLanguage) => Promise<void>
   setCurrentLanguagePair: (languagePairId: string) => Promise<void>
-  createLanguagePair: (learningLanguage: string, translationLanguage: string) => Promise<void>
+  createLanguagePair: (learningLanguage: SupportedLanguage, translationLanguage: SupportedLanguage) => Promise<void>
   clearAppSettings: () => void
 }
 
@@ -66,8 +71,14 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
 
   const saveAppSettings = useCallback((settings: AppSettings) => {
     setAppSettings(settings)
-    if (settings.isOnboardingCompleted) localStorage.setItem(storageKey, JSON.stringify(settings))
-    else localStorage.removeItem(storageKey)
+    if (settings.isOnboardingCompleted) {
+      localStorage.setItem(storageKey, JSON.stringify(settings))
+      if (isSupportedLanguage(settings.appLanguage) && i18n.language !== settings.appLanguage) {
+        void i18n.changeLanguage(settings.appLanguage)
+      }
+    } else {
+      localStorage.removeItem(storageKey)
+    }
   }, [])
 
   const clearAppSettings = useCallback(() => {
@@ -81,15 +92,19 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     setLanguagePairs(response.items)
     setAppSettings((current) => {
       if (!current) return current
-      const next = {
+      const next: AppSettings = {
         ...current,
         activeLanguagePair: response.activeLanguagePair || getLanguagePairValue(response.items[0]) || '',
+        appLanguage: response.appLanguage,
       }
       if (next.isOnboardingCompleted) {
         localStorage.setItem(storageKey, JSON.stringify(next))
       }
       return next
     })
+    if (isSupportedLanguage(response.appLanguage)) {
+      void i18n.changeLanguage(response.appLanguage)
+    }
   }, [])
 
   const loadAppSettings = useCallback(async () => {
@@ -121,6 +136,12 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
       }
       return next
     })
+    queryClient.setQueryData<UserSettings | undefined>(['userSettings'], (current) =>
+      current ? { ...current, ...data } : current,
+    )
+    if (data.appLanguage && isSupportedLanguage(data.appLanguage)) {
+      await i18n.changeLanguage(data.appLanguage)
+    }
     await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
   }, [queryClient])
 
@@ -128,15 +149,22 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
     await updateSettings({ theme })
   }, [updateSettings])
 
+  const updateAppLanguage = useCallback(async (appLanguage: SupportedLanguage) => {
+    await updateSettings({ appLanguage })
+  }, [updateSettings])
+
   const setCurrentLanguagePair = useCallback(async (languagePairId: string) => {
     applyLanguagePairs((await profileApi.setCurrentLanguagePair(languagePairId)).data)
     await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
   }, [applyLanguagePairs, queryClient])
 
-  const createLanguagePair = useCallback(async (learningLanguage: string, translationLanguage: string) => {
-    applyLanguagePairs((await profileApi.createLanguagePair(learningLanguage, translationLanguage)).data)
-    await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
-  }, [applyLanguagePairs, queryClient])
+  const createLanguagePair = useCallback(
+    async (learningLanguage: SupportedLanguage, translationLanguage: SupportedLanguage) => {
+      applyLanguagePairs((await profileApi.createLanguagePair(learningLanguage, translationLanguage)).data)
+      await queryClient.invalidateQueries({ queryKey: ['userSettings'] })
+    },
+    [applyLanguagePairs, queryClient],
+  )
 
   useEffect(() => {
     applyTheme(appSettings?.theme)
@@ -163,6 +191,7 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
       completeOnboarding,
       updateSettings,
       updateTheme,
+      updateAppLanguage,
       setCurrentLanguagePair,
       createLanguagePair,
       clearAppSettings,
@@ -176,6 +205,7 @@ export function AppSettingsProvider({ children }: PropsWithChildren) {
       languagePairs,
       loadAppSettings,
       setCurrentLanguagePair,
+      updateAppLanguage,
       updateSettings,
       updateTheme,
     ],

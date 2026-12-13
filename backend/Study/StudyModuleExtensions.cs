@@ -9,7 +9,6 @@ using Study.Features.GetStudySession;
 using Study.Features.ReviewCard;
 using Study.Persistence;
 using Study.Domain.interfaces;
-using Study.Domain.Interfaces;
 
 namespace Study;
 
@@ -32,7 +31,6 @@ public static class StudyModuleExtensions
             options.MaximumInterval = 365;
         });
         services.AddTransient<ISessionProgressProvider, SessionProgressProvider>();
-        services.AddTransient<IStudySessionBuilder, StudySessionBuilder>();
 
         return services;
     }

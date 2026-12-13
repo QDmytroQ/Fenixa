@@ -29,4 +29,8 @@
     <ProjectReference Include="..\Study\Study.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="TranslateModels\fr-en\" />
+  </ItemGroup>
+
 </Project>

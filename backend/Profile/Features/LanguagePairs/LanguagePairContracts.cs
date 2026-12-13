@@ -10,6 +10,7 @@ public sealed record LanguagePairResponse(
 
 public sealed record LanguagePairsResponse(
     string ActiveLanguagePair,
+    string AppLanguage,
     IReadOnlyList<LanguagePairResponse> Items);
 
 public sealed record GetLanguagePairsQuery(Guid UserId) : IRequest<Result<LanguagePairsResponse>>;

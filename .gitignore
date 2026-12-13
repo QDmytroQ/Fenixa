@@ -89,6 +89,10 @@ ScaffoldingReadMe.txt
 # Others
 ~$*
 *~
+#TranslationModels
+models/**/*.bin
+models/**/*.spm
+
 CodeCoverage/
 
 # MSBuild Binary and Structured Log

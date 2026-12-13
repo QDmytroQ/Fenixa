@@ -30,7 +30,6 @@ using Profile.Features.UpdateSettings;
 using Shared.Abstractions;
 using Study;
 using Study.Features.CardProgressRegistration;
-using Study.Features.GetStudySession;
 using Study.Features.GetStudyStatistics;
 using Study.Features.LogDailyActivity;
 using Study.Features.ReviewCard;

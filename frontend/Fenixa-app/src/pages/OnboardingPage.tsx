@@ -1,28 +1,43 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../features/auth/AuthProvider'
 import { SplashScreen } from '../features/auth/components/SplashScreen'
 import { useAppSettings } from '../features/profile/AppSettingsProvider'
 import type { ThemeMode } from '../features/profile/types'
 import { useStudy } from '../features/study/StudyProvider'
-import { languages } from '../shared/constants/languages'
+import { getLanguageLabel, isSupportedLanguage, languages, type SupportedLanguage } from '../shared/constants/languages'
 import { Button } from '../shared/ui/Button'
+import { Input, Select } from '../shared/ui/Input'
 import { extractApiErrorMessage } from '../shared/utils/apiError'
 import { AuthPageHeader, AuthPageLayout } from './AuthPageLayout'
 
 const defaultTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-const timezones = typeof Intl.supportedValuesOf === 'function'
-  ? Intl.supportedValuesOf('timeZone')
-  : ['UTC', 'Europe/Kyiv']
+const timezones =
+  typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('timeZone')
+    : ['UTC', 'Europe/Kyiv']
 
 export function OnboardingPage() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { status } = useAuth()
   const { refreshProgressSummary } = useStudy()
   const { appSettings, completeOnboarding } = useAppSettings()
-  const [targetLanguage, setTargetLanguage] = useState('en')
-  const [translationLanguage, setTranslationLanguage] = useState('uk')
-  const [appLanguage, setAppLanguage] = useState('en')
+
+  const [targetLanguage, setTargetLanguage] = useState<SupportedLanguage>(() => {
+    const rawLang = i18n.resolvedLanguage ?? i18n.language
+    const initialLang: SupportedLanguage = isSupportedLanguage(rawLang) ? rawLang : 'uk'
+    return languages.find((item) => item.code !== initialLang)?.code ?? 'en'
+  })
+  const [translationLanguage, setTranslationLanguage] = useState<SupportedLanguage>(() => {
+    const rawLang = i18n.resolvedLanguage ?? i18n.language
+    return isSupportedLanguage(rawLang) ? rawLang : 'uk'
+  })
+  const [appLanguage, setAppLanguage] = useState<SupportedLanguage>(() => {
+    const rawLang = i18n.resolvedLanguage ?? i18n.language
+    return isSupportedLanguage(rawLang) ? rawLang : 'uk'
+  })
   const [theme, setTheme] = useState<ThemeMode>('system')
   const [timezone, setTimezone] = useState(defaultTimezone)
   const [dailyReminderTime, setDailyReminderTime] = useState('09:00')
@@ -34,8 +49,11 @@ export function OnboardingPage() {
     [targetLanguage],
   )
 
-  const appLanguageOptions = useMemo(
-    () => [targetLanguage, translationLanguage].filter((language, index, values) => values.indexOf(language) === index),
+  const appLanguageOptions = useMemo<SupportedLanguage[]>(
+    () =>
+      [targetLanguage, translationLanguage].filter(
+        (language, index, values) => values.indexOf(language) === index,
+      ),
     [targetLanguage, translationLanguage],
   )
 
@@ -46,24 +64,35 @@ export function OnboardingPage() {
   if (appSettings.isOnboardingCompleted) return <Navigate to="/" replace />
 
   const changeTargetLanguage = (language: string) => {
+    if (!isSupportedLanguage(language)) return
     setErrorMessage(null)
     setTargetLanguage(language)
-    let nextTranslation = translationLanguage
+    let nextTranslation: SupportedLanguage = translationLanguage
     if (language === translationLanguage) {
-      nextTranslation = languages.find((item) => item.code !== language)?.code ?? ''
+      nextTranslation = languages.find((item) => item.code !== language)?.code ?? 'en'
       setTranslationLanguage(nextTranslation)
     }
     if (appLanguage !== language && appLanguage !== nextTranslation) {
-      setAppLanguage(language)
+      setAppLanguage(nextTranslation)
+      void i18n.changeLanguage(nextTranslation)
     }
   }
 
   const changeTranslationLanguage = (language: string) => {
+    if (!isSupportedLanguage(language)) return
     setErrorMessage(null)
     setTranslationLanguage(language)
     if (appLanguage !== language && appLanguage !== targetLanguage) {
-      setAppLanguage(targetLanguage)
+      setAppLanguage(language)
+      void i18n.changeLanguage(language)
     }
+  }
+
+  const changeAppLanguage = (language: string) => {
+    if (!isSupportedLanguage(language)) return
+    setErrorMessage(null)
+    setAppLanguage(language)
+    void i18n.changeLanguage(language)
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -72,7 +101,7 @@ export function OnboardingPage() {
 
     setErrorMessage(null)
     if (targetLanguage === translationLanguage) {
-      setErrorMessage('Learning language and translation language must be different.')
+      setErrorMessage(t('onboarding.distinctLanguagesError'))
       return
     }
 
@@ -90,62 +119,84 @@ export function OnboardingPage() {
   }
 
   return (
-    <AuthPageLayout>
-      <AuthPageHeader title="Set up your learning space" description="These choices can be changed later in your profile." />
+    <AuthPageLayout showLanguageSwitcher={false}>
+      <AuthPageHeader
+        title={t('onboarding.title')}
+        description={t('onboarding.description')}
+      />
       <form className="mt-6 space-y-4" onSubmit={(event) => void submit(event)} noValidate>
-        <SelectField
-          label="Language you want to learn"
+        <Select
+          label={t('onboarding.learningLanguage')}
           value={targetLanguage}
           disabled={submitting}
-          onChange={changeTargetLanguage}
-          options={languages.map(({ code, label }) => ({ value: code, label }))}
-        />
-        <SelectField
-          label="Native language / translation language"
+          onChange={(event) => changeTargetLanguage(event.target.value)}
+        >
+          {languages.map(({ code, label }) => (
+            <option key={code} value={code}>
+              {label}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          label={t('onboarding.translationLanguage')}
           value={translationLanguage}
           disabled={submitting}
-          onChange={changeTranslationLanguage}
-          options={translationLanguageOptions.map(({ code, label }) => ({ value: code, label }))}
-        />
-        <SelectField
-          label="App language"
+          onChange={(event) => changeTranslationLanguage(event.target.value)}
+        >
+          {translationLanguageOptions.map(({ code, label }) => (
+            <option key={code} value={code}>
+              {label}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          label={t('onboarding.interfaceLanguage')}
           value={appLanguage}
           disabled={submitting}
-          onChange={setAppLanguage}
-          options={appLanguageOptions.map((code) => ({
-            value: code,
-            label: languages.find((language) => language.code === code)?.label ?? code,
-          }))}
-        />
-        <SelectField
-          label="Theme"
+          onChange={(event) => changeAppLanguage(event.target.value)}
+        >
+          {appLanguageOptions.map((code) => (
+            <option key={code} value={code}>
+              {getLanguageLabel(code)}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          label={t('onboarding.theme')}
           value={theme}
           disabled={submitting}
-          onChange={(value) => setTheme(value as ThemeMode)}
-          options={[
-            { value: 'system', label: 'System' },
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
-          ]}
-        />
-        <SelectField
-          label="Time zone"
+          onChange={(event) => setTheme(event.target.value as ThemeMode)}
+        >
+          <option value="system">{t('theme.system')}</option>
+          <option value="light">{t('theme.light')}</option>
+          <option value="dark">{t('theme.dark')}</option>
+        </Select>
+
+        <Select
+          label={t('onboarding.timezone')}
           value={timezone}
           disabled={submitting}
-          onChange={setTimezone}
-          options={timezones.map((value) => ({ value, label: value }))}
+          onChange={(event) => setTimezone(event.target.value)}
+        >
+          {timezones.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </Select>
+
+        <Input
+          label={t('onboarding.dailyReminderTime')}
+          value={dailyReminderTime}
+          disabled={submitting}
+          onChange={(event) => setDailyReminderTime(event.target.value)}
+          type="time"
+          required
         />
-        <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-          Daily reminder time
-          <input
-            value={dailyReminderTime}
-            disabled={submitting}
-            onChange={(event) => setDailyReminderTime(event.target.value)}
-            type="time"
-            required
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-950 outline-none focus:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-100"
-          />
-        </label>
+
         {errorMessage && (
           <p
             role="alert"
@@ -154,38 +205,11 @@ export function OnboardingPage() {
             {errorMessage}
           </p>
         )}
+
         <Button className="w-full" disabled={submitting} type="submit">
-          {submitting ? 'Saving…' : 'Continue'}
+          {submitting ? t('common.saving') : t('common.continue')}
         </Button>
       </form>
     </AuthPageLayout>
-  )
-}
-
-interface SelectFieldProps {
-  label: string
-  value: string
-  disabled?: boolean
-  onChange: (value: string) => void
-  options: Array<{ value: string; label: string }>
-}
-
-function SelectField({ label, value, disabled = false, onChange, options }: SelectFieldProps) {
-  return (
-    <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-      {label}
-      <select
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-950 outline-none focus:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-100"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }

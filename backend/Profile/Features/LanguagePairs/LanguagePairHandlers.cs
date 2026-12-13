@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Profile.Domain.Constants;
 using Profile.Domain.Entities;
 using Profile.Persistence;
 using Shared.Domain;
@@ -16,8 +17,14 @@ public sealed class CreateLanguagePairCommandValidator : AbstractValidator<Creat
     public CreateLanguagePairCommandValidator()
     {
         RuleFor(command => command.UserId).NotEmpty();
-        RuleFor(command => command.LearningLanguage).Matches("^[a-z]{2}$");
-        RuleFor(command => command.TranslationLanguage).Matches("^[a-z]{2}$");
+        RuleFor(command => command.LearningLanguage)
+            .NotEmpty()
+            .Must(SupportedLanguages.IsSupported)
+            .WithMessage("Learning language must be one of: 'en', 'fr', 'uk'.");
+        RuleFor(command => command.TranslationLanguage)
+            .NotEmpty()
+            .Must(SupportedLanguages.IsSupported)
+            .WithMessage("Translation language must be one of: 'en', 'fr', 'uk'.");
         RuleFor(command => command)
             .Must(command => command.LearningLanguage != command.TranslationLanguage)
             .WithMessage("Learning and translation languages must be different.");
@@ -52,6 +59,7 @@ public sealed class GetLanguagePairsHandler : IRequestHandler<GetLanguagePairsQu
 
         return Result.Success(new LanguagePairsResponse(
             settings.ActiveLanguagePair,
+            settings.GetEffectiveAppLanguage(),
             await GetItems(request.UserId, cancellationToken)));
     }
 
@@ -90,8 +98,16 @@ public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePa
             return Result.Failure<LanguagePairsResponse>(Error.NotFound("User settings not found."));
         }
 
-        var learningLanguage = request.LearningLanguage.ToLowerInvariant();
-        var translationLanguage = request.TranslationLanguage.ToLowerInvariant();
+        var learningLanguage = request.LearningLanguage;
+        var translationLanguage = request.TranslationLanguage;
+
+        if (!SupportedLanguages.IsSupported(learningLanguage)
+            || !SupportedLanguages.IsSupported(translationLanguage)
+            || string.Equals(learningLanguage, translationLanguage, StringComparison.Ordinal))
+        {
+            return Result.Failure<LanguagePairsResponse>(Error.Validation("Language pair contains unsupported languages."));
+        }
+
         var pair = await _dbContext.LanguagePairs.FirstOrDefaultAsync(item =>
             item.UserId == request.UserId
             && item.LearningLanguage == learningLanguage
@@ -112,7 +128,7 @@ public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePa
             _dbContext.LanguagePairs.Add(pair);
         }
 
-        settings.ActiveLanguagePair = $"{learningLanguage}_{translationLanguage}";
+        settings.ApplyActiveLanguagePair(learningLanguage, translationLanguage);
 
         OutboxMessage? outboxMessage = null;
         LanguagePairCreatedIntegrationEvent? integrationEvent = null;
@@ -138,6 +154,7 @@ public sealed class CreateLanguagePairHandler : IRequestHandler<CreateLanguagePa
 
         return Result.Success(new LanguagePairsResponse(
             settings.ActiveLanguagePair,
+            settings.AppLanguage,
             await GetItems(request.UserId, cancellationToken)));
     }
 
@@ -168,7 +185,12 @@ public sealed class SetCurrentLanguagePairHandler : IRequestHandler<SetCurrentLa
             return Result.Failure<LanguagePairsResponse>(Error.NotFound("Language pair not found."));
         }
 
-        settings.ActiveLanguagePair = $"{pair.LearningLanguage}_{pair.TranslationLanguage}";
+        if (!SupportedLanguages.IsSupported(pair.LearningLanguage) || !SupportedLanguages.IsSupported(pair.TranslationLanguage))
+        {
+            return Result.Failure<LanguagePairsResponse>(Error.Validation("Language pair contains unsupported languages."));
+        }
+
+        settings.ApplyActiveLanguagePair(pair.LearningLanguage, pair.TranslationLanguage);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         var items = await _dbContext.LanguagePairs
@@ -178,6 +200,6 @@ public sealed class SetCurrentLanguagePairHandler : IRequestHandler<SetCurrentLa
             .Select(item => new LanguagePairResponse(item.Id, item.LearningLanguage, item.TranslationLanguage))
             .ToListAsync(cancellationToken);
 
-        return Result.Success(new LanguagePairsResponse(settings.ActiveLanguagePair, items));
+        return Result.Success(new LanguagePairsResponse(settings.ActiveLanguagePair, settings.AppLanguage, items));
     }
 }

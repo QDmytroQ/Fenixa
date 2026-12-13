@@ -36,13 +36,19 @@ public sealed class GetUserSettingsHandler : IRequestHandler<GetUserSettingsQuer
 
         var appSettings = await appSettingsTask;
 
+        var effectiveAppLanguage = appSettings is null
+            ? string.Empty
+            : appSettings.IsOnboardingCompleted
+                ? appSettings.GetEffectiveAppLanguage()
+                : appSettings.AppLanguage;
+
         var response = new GetUserSettingsResponse(
             request.UserId,
             userInfo.Username,
             userInfo.Email,
             appSettings?.Timezone ?? "UTC",
             appSettings?.Theme ?? "system",
-            appSettings?.AppLanguage ?? string.Empty,
+            effectiveAppLanguage,
             appSettings?.ActiveLanguagePair ?? string.Empty,
             appSettings?.DailyReminderTime ?? "09:00",
             appSettings?.IsOnboardingCompleted ?? false

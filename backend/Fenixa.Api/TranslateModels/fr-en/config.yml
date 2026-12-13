@@ -1,0 +1,20 @@
+relative-paths: true
+models:
+  - model.fren.intgemm.alphas.bin
+vocabs:
+  - vocab.fren.spm
+  - vocab.fren.spm
+shortlist:
+  - lex.50.50.fren.s2t.bin
+  - false
+beam-size: 1
+normalize: 1.0
+word-penalty: 0
+max-length-break: 128
+mini-batch-words: 1024
+workspace: 128
+max-length-factor: 2.0
+skip-cost: true
+cpu-threads: 2
+quiet: true
+gemm-precision: int8shiftAlphaAll

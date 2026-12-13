@@ -6,61 +6,24 @@ export interface LearningProgressSummary {
 
 /** Values are serialized as strings by the Study API. */
 export type CardDirection = 'FrontToBack' | 'BackToFront'
+export type CardStatus = 'New' | 'Learning' | 'Review' | 'Relearning'
 export type ReviewRating = 'Again' | 'Hard' | 'Good' | 'Easy'
-export type ExerciseType = 'flashcard' | 'fillInTheBlank' | 'matchWords' | 'writeWord'
 
-export interface BaseExerciseDto {
-  type: ExerciseType
-  cardIds: string[]
-  direction?: CardDirection
-  isFsrsTarget: boolean
-}
-
-export interface FlashcardExerciseDto extends BaseExerciseDto {
-  type: 'flashcard'
+/** Backend DTO returned by GET /api/v1/study/sessions. */
+export interface StudyCardDto {
+  cardId: string
+  direction: CardDirection
   frontText: string
   backText: string
   contextExample: string
-  direction: CardDirection
   audioUrl: string
   imageUrl: string
+  status: CardStatus
+  stability: number | null
 }
-
-export interface FillInTheBlankExerciseDto extends BaseExerciseDto {
-  type: 'fillInTheBlank'
-  sentenceWithBlank: string
-  wordToInsert: string
-  translation: string
-  imageUrl: string
-}
-
-export interface MatchItemDto {
-  cardId: string
-  text: string
-}
-
-export interface MatchWordsExerciseDto extends BaseExerciseDto {
-  type: 'matchWords'
-  prompts: MatchItemDto[]
-  targets: MatchItemDto[]
-}
-
-export interface WriteWordExerciseDto extends BaseExerciseDto {
-  type: 'writeWord'
-  promptText: string
-  targetWord: string
-  audioUrl: string
-  imageUrl: string
-}
-
-export type StudyExercise =
-  | FlashcardExerciseDto
-  | FillInTheBlankExerciseDto
-  | MatchWordsExerciseDto
-  | WriteWordExerciseDto
 
 export interface StudySessionResponse {
-  cards: StudyExercise[]
+  cards: StudyCardDto[]
 }
 
 export interface CardReviewItem {
@@ -82,3 +45,64 @@ export interface CardReviewResultItem {
 export interface ReviewCardsResponse {
   results: CardReviewResultItem[]
 }
+
+/** Client-side study modes & generated exercise queue types. */
+export type StudyMode = 'blitz' | 'waves' | 'memoryChallenge' | 'sprint'
+export type ExerciseType = 'flashcard' | 'fillInTheBlank' | 'matchWords' | 'writeWord'
+
+export interface BaseStudyExercise {
+  id: string
+  batchId: string
+  mode: StudyMode
+  type: ExerciseType
+  cardIds: string[]
+  direction?: CardDirection
+  isFsrsTarget: boolean
+}
+
+export interface FlashcardExercise extends BaseStudyExercise {
+  type: 'flashcard'
+  direction: CardDirection
+  frontText: string
+  backText: string
+  contextExample: string
+  audioUrl: string
+  imageUrl: string
+}
+
+export interface FillInTheBlankExercise extends BaseStudyExercise {
+  type: 'fillInTheBlank'
+  direction: CardDirection
+  sentenceWithBlank: string
+  wordToInsert: string
+  translation: string
+  audioUrl: string
+  imageUrl: string
+}
+
+export interface MatchItem {
+  cardId: string
+  text: string
+}
+
+export interface MatchWordsExercise extends BaseStudyExercise {
+  type: 'matchWords'
+  isFsrsTarget: false
+  prompts: MatchItem[]
+  targets: MatchItem[]
+}
+
+export interface WriteWordExercise extends BaseStudyExercise {
+  type: 'writeWord'
+  direction: CardDirection
+  promptText: string
+  targetWord: string
+  audioUrl: string
+  imageUrl: string
+}
+
+export type StudyExercise =
+  | FlashcardExercise
+  | FillInTheBlankExercise
+  | MatchWordsExercise
+  | WriteWordExercise

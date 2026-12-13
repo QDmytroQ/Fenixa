@@ -1,16 +1,19 @@
-import { useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 import { authApi } from '../features/auth/api/authApi'
 import { useAuth } from '../features/auth/AuthProvider'
 import { SplashScreen } from '../features/auth/components/SplashScreen'
 import { Button } from '../shared/ui/Button'
+import { Input } from '../shared/ui/Input'
 import { showToast } from '../shared/ui/toastStore'
 import { extractApiErrorMessage, getApiErrorCode } from '../shared/utils/apiError'
 import { isValidOtpCode, OTP_LENGTH } from '../shared/utils/validators'
 import { AuthPageHeader, AuthPageLayout } from './AuthPageLayout'
 
 export function TwoFactorPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { applyAuthState, status } = useAuth()
   const [otpCode, setOtpCode] = useState('')
@@ -28,7 +31,7 @@ export function TwoFactorPage() {
 
     setErrorMessage(null)
     if (!isValidOtpCode(otpCode)) {
-      setErrorMessage(`Verification code must be exactly ${OTP_LENGTH} characters.`)
+      setErrorMessage(t('auth.twoFactor.codeLengthError', { length: OTP_LENGTH }))
       return
     }
 
@@ -47,7 +50,7 @@ export function TwoFactorPage() {
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401 && getApiErrorCode(error) !== 'InvalidOtpCode') {
         await applyAuthState('unauthenticated')
-        showToast('Сесія двофакторної перевірки минула. Увійдіть повторно.')
+        showToast(t('auth.twoFactor.sessionExpiredToast'))
         navigate('/login', { replace: true })
         return
       }
@@ -59,26 +62,27 @@ export function TwoFactorPage() {
 
   return (
     <AuthPageLayout>
-      <AuthPageHeader title="Two-factor verification" description="Enter the code we sent to your email." />
+      <AuthPageHeader
+        title={t('auth.twoFactor.title')}
+        description={t('auth.twoFactor.description')}
+      />
       <form className="mt-6 space-y-4" onSubmit={(event) => void verify(event)} noValidate>
-        <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-          Verification code
-          <input
-            name="otpCode"
-            value={otpCode}
-            disabled={submitting}
-            minLength={OTP_LENGTH}
-            maxLength={OTP_LENGTH}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            onChange={(event) => {
-              if (errorMessage) setErrorMessage(null)
-              setOtpCode(event.target.value)
-            }}
-            required
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-center text-xl tracking-[0.35em] text-slate-950 outline-none transition focus:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-100"
-          />
-        </label>
+        <Input
+          label={t('auth.twoFactor.codeLabel')}
+          name="otpCode"
+          value={otpCode}
+          disabled={submitting}
+          minLength={OTP_LENGTH}
+          maxLength={OTP_LENGTH}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          onChange={(event) => {
+            if (errorMessage) setErrorMessage(null)
+            setOtpCode(event.target.value)
+          }}
+          required
+          className="py-3 text-center text-xl tracking-[0.35em]"
+        />
         {errorMessage && (
           <p
             role="alert"
@@ -88,7 +92,7 @@ export function TwoFactorPage() {
           </p>
         )}
         <Button className="w-full" disabled={submitting} type="submit">
-          {submitting ? 'Verifying…' : 'Continue'}
+          {submitting ? t('auth.twoFactor.submitting') : t('auth.twoFactor.submit')}
         </Button>
       </form>
     </AuthPageLayout>

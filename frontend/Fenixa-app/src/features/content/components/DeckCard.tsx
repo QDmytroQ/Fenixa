@@ -1,5 +1,7 @@
 import { Copy, Globe, Lock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { getLanguageLabel } from '../../../shared/constants/languages'
+import { Button } from '../../../shared/ui/Button'
 import { Card } from '../../../shared/ui/Card'
 import type { Deck } from '../types'
 
@@ -19,29 +21,25 @@ function formatPair(pair: string) {
 }
 
 export function DeckCard({ deck, mode, onEdit, onDelete, onClone, onAddCard }: DeckCardProps) {
+  const { t } = useTranslation()
   const actionsDisabled = deck.isMain
 
   return (
-    <Card className="flex flex-col justify-between gap-4">
+    <Card className="flex flex-col justify-between gap-5">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-            {deck.cardCount} карток
+            {t('deckCard.cardsCount', { count: deck.cardCount })}
           </p>
           <div className="flex items-center gap-1.5">
-            {deck.isMain && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                Основна
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300">
               {deck.isPublic ? <Globe className="size-3" /> : <Lock className="size-3" />}
-              {deck.isPublic ? 'Публічна' : 'Приватна'}
+              <span>{deck.isPublic ? t('deckCard.public') : t('deckCard.private')}</span>
             </span>
           </div>
         </div>
 
-        <h2 className="mt-2.5 line-clamp-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="mt-3 line-clamp-2 text-lg font-bold tracking-tight text-slate-950 dark:text-slate-50">
           {deck.name}
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -49,44 +47,40 @@ export function DeckCard({ deck, mode, onEdit, onDelete, onClone, onAddCard }: D
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
         {mode === 'owned' && onAddCard && (
-          <button
-            type="button"
-            onClick={() => onAddCard(deck)}
-            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 dark:bg-slate-800 dark:text-brand-300 dark:hover:bg-slate-700"
-          >
+          <Button size="sm" variant="primary" onClick={() => onAddCard(deck)}>
             <Plus className="size-3.5" />
-            <span>Картка</span>
-          </button>
+            <span>{t('deckCard.addCard')}</span>
+          </Button>
         )}
 
         {mode === 'owned' && onEdit && (
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={actionsDisabled}
             onClick={() => onEdit(deck)}
-            title={actionsDisabled ? 'Основну колоду не можна редагувати' : 'Редагувати колоду'}
-            aria-label={`Редагувати ${deck.name}`}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            title={t('deckCard.editTitle')}
+            aria-label={t('deckCard.editAria', { name: deck.name })}
           >
             <Pencil className="size-3.5" />
-            <span>Змінити</span>
-          </button>
+            <span>{t('deckCard.edit')}</span>
+          </Button>
         )}
 
         {onClone && (
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={actionsDisabled}
             onClick={() => onClone(deck)}
-            title={actionsDisabled ? 'Основну колоду не можна клонувати' : 'Клонувати колоду'}
-            aria-label={`Клонувати ${deck.name}`}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            title={t('deckCard.cloneTitle')}
+            aria-label={t('deckCard.cloneAria', { name: deck.name })}
           >
             <Copy className="size-3.5" />
-            <span>Клонувати</span>
-          </button>
+            <span>{t('deckCard.clone')}</span>
+          </Button>
         )}
 
         {mode === 'owned' && onDelete && (
@@ -94,11 +88,11 @@ export function DeckCard({ deck, mode, onEdit, onDelete, onClone, onAddCard }: D
             type="button"
             disabled={actionsDisabled}
             onClick={() => onDelete(deck)}
-            title={actionsDisabled ? 'Основну колоду не можна видалити' : 'Видалити колоду'}
-            aria-label={`Видалити ${deck.name}`}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400 dark:hover:bg-red-950/30"
+            title={t('deckCard.deleteTitle')}
+            aria-label={t('deckCard.deleteAria', { name: deck.name })}
+            className="ml-auto grid size-9 place-items-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-red-950/40 dark:hover:text-red-400"
           >
-            <Trash2 className="size-3.5" />
+            <Trash2 className="size-4" />
           </button>
         )}
       </div>

@@ -3,6 +3,7 @@ import type {
   AppSettings,
   CompleteOnboardingRequest,
   LanguagePairsResponse,
+  SupportedLanguage,
   UpdateSettingsRequest,
   UserSettings,
 } from '../types'
@@ -14,7 +15,7 @@ export const profileApi = {
   completeOnboarding: (data: CompleteOnboardingRequest) =>
     http.post('/profile/onboarding/complete', data, { skipGlobalErrorToast: true }),
   getLanguagePairs: () => http.get<LanguagePairsResponse>('/profile/language-pairs'),
-  createLanguagePair: (learningLanguage: string, translationLanguage: string) =>
+  createLanguagePair: (learningLanguage: SupportedLanguage, translationLanguage: SupportedLanguage) =>
     http.post<LanguagePairsResponse>('/profile/language-pairs', { learningLanguage, translationLanguage }),
   setCurrentLanguagePair: (languagePairId: string) =>
     http.patch<LanguagePairsResponse>('/profile/language-pairs/current', { languagePairId }),

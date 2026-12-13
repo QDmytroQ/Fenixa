@@ -119,19 +119,15 @@ public sealed class OnboardingContentStudyFlowTests
 
         var sessionPayload = await sessionRes.Content.ReadFromJsonAsync<GetStudySessionResponse>();
         Assert.NotNull(sessionPayload);
-        Assert.NotEmpty(sessionPayload!.Cards);
+        Assert.Equal(2, sessionPayload!.Cards.Count);
+        Assert.Equal(2, sessionPayload.Cards.Select(c => c.CardId).Distinct().Count());
+        Assert.All(sessionPayload.Cards, c => Assert.Equal(CardStatus.New, c.Status));
 
-        var targetFlashcards = sessionPayload.Cards
-            .Where(e => e.IsFsrsTarget)
-            .ToList();
-        Assert.Equal(4, targetFlashcards.Count); // 2 cards x 2 directions
-
-        // 6. Submit FSRS reviews for two exercises
-        var reviewsToSubmit = targetFlashcards
-            .Take(2)
-            .Select(e => new CardReviewItem(
-                e.CardIds[0],
-                e.Direction ?? CardDirection.FrontToBack,
+        // 6. Submit FSRS reviews for the session cards
+        var reviewsToSubmit = sessionPayload.Cards
+            .Select(c => new CardReviewItem(
+                c.CardId,
+                c.Direction,
                 ReviewRating.Easy))
             .ToList();
 

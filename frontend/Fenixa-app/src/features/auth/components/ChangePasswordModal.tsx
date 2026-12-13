@@ -1,8 +1,11 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Eye, EyeOff, Info, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../../../shared/i18n'
 import { Button } from '../../../shared/ui/Button'
+import { Input } from '../../../shared/ui/Input'
 import { Modal } from '../../../shared/ui/Modal'
 import { showToast } from '../../../shared/ui/toastStore'
 import { PASSWORD_MAX_LENGTH, validatePasswordPolicy } from '../../../shared/utils/validators'
@@ -29,25 +32,24 @@ interface PasswordFieldProps {
   labelAction?: ReactNode
 }
 
-const FALLBACK_ERROR_MESSAGE = 'Не вдалося змінити пароль. Перевірте введені дані.'
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function extractChangePasswordError(error: unknown): string {
+  const fallbackMessage = i18n.t('changePassword.errors.fallback')
   if (!isAxiosError(error)) {
-    return FALLBACK_ERROR_MESSAGE
+    return fallbackMessage
   }
 
   const data: unknown = error.response?.data
   if (!isRecord(data)) {
-    return FALLBACK_ERROR_MESSAGE
+    return fallbackMessage
   }
 
   if (typeof data.code === 'string') {
     if (data.code === 'InvalidCurrentPassword') {
-      return 'Поточний пароль введено неправильно.'
+      return i18n.t('changePassword.errors.invalidCurrent')
     }
     if (typeof data.message === 'string' && data.message.trim().length > 0) {
       return data.message
@@ -77,7 +79,7 @@ function extractChangePasswordError(error: unknown): string {
     return data.title
   }
 
-  return FALLBACK_ERROR_MESSAGE
+  return fallbackMessage
 }
 
 function PasswordField({
@@ -96,40 +98,34 @@ function PasswordField({
   labelAction,
 }: PasswordFieldProps) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-          {label}
-        </label>
-        {labelAction}
-      </div>
-      <div className="relative">
-        <input
-          id={id}
-          name={name}
-          type={visible ? 'text' : 'password'}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          disabled={disabled}
-          autoComplete={autoComplete}
-          maxLength={maxLength}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 pr-11 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-100 dark:focus:border-brand-500"
-        />
+    <Input
+      id={id}
+      name={name}
+      label={label}
+      labelAction={labelAction}
+      type={visible ? 'text' : 'password'}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      disabled={disabled}
+      autoComplete={autoComplete}
+      maxLength={maxLength}
+      rightElement={
         <button
           type="button"
           onClick={onToggleVisibility}
           disabled={disabled}
           aria-label={visible ? hideToggleLabel : showToggleLabel}
-          className="absolute inset-y-0 right-1.5 my-auto grid size-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          className="grid size-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
-      </div>
-    </div>
+      }
+    />
   )
 }
 
 export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
+  const { t } = useTranslation()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
@@ -142,7 +138,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
   const mutation = useMutation({
     mutationFn: (payload: ChangePasswordRequest) => authApi.changePassword(payload),
     onSuccess: () => {
-      showToast('Пароль успішно змінено.', 'success')
+      showToast(i18n.t('changePassword.successToast'), 'success')
       onClose()
     },
   })
@@ -164,12 +160,12 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
   const hasNewPasswordInput = newPassword.length > 0
 
   const passwordRules = [
-    { label: '8–24 символи', met: passwordPolicy.hasValidLength },
-    { label: 'Лише латинські літери A-Z, a-z, цифри 0-9 та символи !@#$%', met: passwordPolicy.hasOnlyAllowedChars },
-    { label: 'Мінімум 1 велика літера (A-Z)', met: passwordPolicy.hasUppercase },
-    { label: 'Мінімум 1 мала літера (a-z)', met: passwordPolicy.hasLowercase },
-    { label: 'Мінімум 1 цифра (0-9)', met: passwordPolicy.hasDigit },
-    { label: 'Мінімум 1 спецсимвол (!@#$%)', met: passwordPolicy.hasSpecialChar },
+    { key: 'length', label: t('passwordPolicy.length'), met: passwordPolicy.hasValidLength },
+    { key: 'allowedChars', label: t('passwordPolicy.allowedChars'), met: passwordPolicy.hasOnlyAllowedChars },
+    { key: 'uppercase', label: t('passwordPolicy.uppercase'), met: passwordPolicy.hasUppercase },
+    { key: 'lowercase', label: t('passwordPolicy.lowercase'), met: passwordPolicy.hasLowercase },
+    { key: 'digit', label: t('passwordPolicy.digit'), met: passwordPolicy.hasDigit },
+    { key: 'special', label: t('passwordPolicy.special'), met: passwordPolicy.hasSpecialChar },
   ]
 
   const clearErrors = () => {
@@ -184,22 +180,22 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
     clearErrors()
 
     if (currentPassword.length === 0) {
-      setValidationError('Введіть поточний пароль.')
+      setValidationError(t('changePassword.errors.enterCurrent'))
       return
     }
 
     if (!passwordPolicy.isValid) {
-      setValidationError('Новий пароль не відповідає вимогам безпеки.')
+      setValidationError(t('changePassword.errors.policyFailed'))
       return
     }
 
     if (newPassword === currentPassword) {
-      setValidationError('Новий пароль має відрізнятися від поточного.')
+      setValidationError(t('changePassword.errors.mustDiffer'))
       return
     }
 
     if (confirmNewPassword !== newPassword) {
-      setValidationError('Паролі не співпадають.')
+      setValidationError(t('changePassword.errors.mismatch'))
       return
     }
 
@@ -213,22 +209,24 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
   const errorMessage = validationError ?? (mutation.isError ? extractChangePasswordError(mutation.error) : null)
 
   return (
-    <Modal>
+    <Modal ariaLabel={t('changePassword.title')}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Змінити пароль</h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-950 dark:text-slate-50">
+            {t('changePassword.title')}
+          </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Оновіть пароль для захисту вашого акаунта.
+            {t('changePassword.description')}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           disabled={isPending}
-          aria-label="Закрити вікно"
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          aria-label={t('common.closeModal')}
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200"
         >
-          <X className="size-5" />
+          <X className="size-4.5" />
         </button>
       </div>
 
@@ -236,13 +234,13 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
         <PasswordField
           id="current-password"
           name="currentPassword"
-          label="Поточний пароль"
+          label={t('changePassword.currentLabel')}
           value={currentPassword}
           visible={showCurrentPassword}
           disabled={isPending}
           autoComplete="current-password"
-          showToggleLabel="Показати поточний пароль"
-          hideToggleLabel="Приховати поточний пароль"
+          showToggleLabel={t('changePassword.showCurrent')}
+          hideToggleLabel={t('changePassword.hideCurrent')}
           onChange={(value) => {
             clearErrors()
             setCurrentPassword(value)
@@ -254,14 +252,14 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           <PasswordField
             id="new-password"
             name="newPassword"
-            label="Новий пароль"
+            label={t('changePassword.newLabel')}
             value={newPassword}
             visible={showNewPassword}
             disabled={isPending}
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH}
-            showToggleLabel="Показати новий пароль"
-            hideToggleLabel="Приховати новий пароль"
+            showToggleLabel={t('changePassword.showNew')}
+            hideToggleLabel={t('changePassword.hideNew')}
             onChange={(value) => {
               clearErrors()
               setNewPassword(value)
@@ -275,18 +273,18 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
                   onMouseEnter={() => setShowRequirementsTooltip(true)}
                   onMouseLeave={() => setShowRequirementsTooltip(false)}
                   aria-expanded={showRequirementsTooltip}
-                  aria-label="Вимоги до нового пароля"
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  aria-label={t('changePassword.requirementsButtonAria')}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <Info className="size-3.5" />
-                  <span>Вимоги</span>
+                  <span>{t('changePassword.requirementsButton')}</span>
                 </button>
                 {showRequirementsTooltip && (
                   <div
                     role="note"
                     className="absolute right-0 top-full z-10 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   >
-                    8–24 символи, лише латинські літери A-Z, a-z, цифри 0-9 та символи !@#$%, мінімум 1 велика літера, 1 мала літера, 1 цифра та 1 спецсимвол !@#$%.
+                    {t('passwordPolicy.summary')}
                   </div>
                 )}
               </div>
@@ -294,12 +292,12 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           />
 
           <ul
-            aria-label="Перевірка вимог до пароля"
-            className="space-y-1 rounded-xl bg-slate-50 px-3 py-2.5 text-xs dark:bg-slate-800/60"
+            aria-label={t('changePassword.checklistAria')}
+            className="space-y-1 rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
           >
             {passwordRules.map((rule) => (
               <li
-                key={rule.label}
+                key={rule.key}
                 className={
                   !hasNewPasswordInput
                     ? 'text-slate-500 dark:text-slate-400'
@@ -318,14 +316,14 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
         <PasswordField
           id="confirm-new-password"
           name="confirmNewPassword"
-          label="Підтвердження нового пароля"
+          label={t('changePassword.confirmLabel')}
           value={confirmNewPassword}
           visible={showConfirmPassword}
           disabled={isPending}
           autoComplete="new-password"
           maxLength={PASSWORD_MAX_LENGTH}
-          showToggleLabel="Показати підтвердження пароля"
-          hideToggleLabel="Приховати підтвердження пароля"
+          showToggleLabel={t('changePassword.showConfirm')}
+          hideToggleLabel={t('changePassword.hideConfirm')}
           onChange={(value) => {
             clearErrors()
             setConfirmNewPassword(value)
@@ -343,16 +341,11 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
         )}
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isPending}
-            className="min-h-11 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Скасувати
-          </button>
+          <Button variant="secondary" onClick={onClose} disabled={isPending}>
+            {t('common.cancel')}
+          </Button>
           <Button type="submit" disabled={isPending}>
-            {isPending ? 'Збереження...' : 'Зберегти'}
+            {isPending ? t('common.saving') : t('common.save')}
           </Button>
         </div>
       </form>

@@ -22,33 +22,43 @@ namespace Study.Persistence
             int maxCards,
             CancellationToken cancellationToken)
         {
+            var limit = Math.Clamp(maxCards, 1, 12);
             var now = _timeProvider.GetUtcNow();
-            var dueQueryLimit = maxCards * 2;
+            var dueQueryLimit = limit * 2;
 
-            // 1. Беремо картки, які час повторювати
+            // 1. Due review/learning/relearning cards first
             var dueProgresses = await _studyContext.CardProgress
+                .AsNoTracking()
                 .Where(x => x.UserId == userId
                          && x.ActiveLanguagePair == activeLanguagePair
                          && x.Status != CardStatus.New
                          && x.NextReviewDate <= now)
                 .OrderBy(x => x.NextReviewDate)
+                .ThenBy(x => x.CardId)
+                .ThenBy(x => x.Direction)
                 .Take(dueQueryLimit)
                 .ToListAsync(cancellationToken);
 
             var selected = dueProgresses
                 .DistinctBy(x => x.CardId)
-                .Take(maxCards)
+                .Take(limit)
                 .ToList();
 
-            var remainingLimit = maxCards - selected.Count;
+            var remainingLimit = limit - selected.Count;
 
             if (remainingLimit > 0)
             {
+                var selectedCardIds = selected.Select(x => x.CardId).ToHashSet();
+
+                // 2. Fill remaining slots with new cards, excluding already-selected CardIds
                 var newProgresses = await _studyContext.CardProgress
+                    .AsNoTracking()
                     .Where(x => x.UserId == userId
                              && x.ActiveLanguagePair == activeLanguagePair
-                             && x.Status == CardStatus.New)
+                             && x.Status == CardStatus.New
+                             && !selectedCardIds.Contains(x.CardId))
                     .OrderBy(x => x.CardId)
+                    .ThenBy(x => x.Direction)
                     .Take(remainingLimit * 2)
                     .ToListAsync(cancellationToken);
 

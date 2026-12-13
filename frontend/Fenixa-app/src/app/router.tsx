@@ -1,7 +1,7 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { DashboardPage } from '../pages/DashboardPage'
-import { DeckLibraryPage } from '../pages/DeckLibraryPage'
+import { QuizzesPage } from '../pages/QuizzesPage'
 import { ConfirmEmailPage } from '../pages/ConfirmEmailPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
@@ -11,7 +11,7 @@ import { TwoFactorPage } from '../pages/TwoFactorPage'
 import { ServerErrorPage } from '../pages/ServerErrorPage'
 import { StudySessionPage } from '../pages/StudySessionPage'
 import { AccountPage } from '../pages/AccountPage'
-import { CardFormPage} from '../pages/CardFormPage'
+import { CardFormPage } from '../pages/CardFormPage'
 
 export const router = createBrowserRouter([
   { path: '/login', Component: LoginPage },
@@ -25,7 +25,8 @@ export const router = createBrowserRouter([
     Component: AppLayout,
     children: [
       { index: true, Component: DashboardPage },
-      { path: 'decks', Component: DeckLibraryPage },
+      { path: 'quizzes', Component: QuizzesPage },
+      { path: 'decks', element: <Navigate to="/quizzes" replace /> },
       { path: 'study', Component: StudySessionPage },
       { path: 'account', Component: AccountPage },
       { path: 'cards/new', Component: CardFormPage },
